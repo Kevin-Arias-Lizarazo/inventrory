@@ -1,5 +1,7 @@
 # Despliegue en Linux y Windows
 
+> **ARCHIVO HISTÓRICO — No operativo.** Guía retirada de los scripts `.sh` del antiguo monorepo. La guía vigente es [`api-inventario/INSTRUCCIONES_DESPLIEGUE_LINUX.md`](api-inventario/INSTRUCCIONES_DESPLIEGUE_LINUX.md) junto con [`api-inventario/api/DESPLIEGUE.md`](api-inventario/api/DESPLIEGUE.md).
+
 Este proyecto se despliega con Docker. Linux no utiliza archivos `.exe`; los comandos se ejecutan mediante scripts `.sh`.
 
 ## Requisitos

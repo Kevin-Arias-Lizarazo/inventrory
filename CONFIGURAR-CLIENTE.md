@@ -1,5 +1,7 @@
 # Cómo configurar Inventario en la máquina del cliente
 
+> **ARCHIVO HISTÓRICO — No operativo.** Describe el layout retirado del monorepo Java + Vite y sus opciones de instalación. Para levantar el sistema hoy, usar los README de [`api-inventario/`](api-inventario/README.md) y de [`inventario-front-end-web/`](inventario-front-end-web/README.md); para servidor, la referencia es [`api-inventario/api/DESPLIEGUE.md`](api-inventario/api/DESPLIEGUE.md).
+
 Guía paso a paso para dejar el sistema funcionando. Si un paso dice "espere" o "verifique", haga exactamente eso y no continúe hasta que pase.
 
 ---
@@ -11,7 +13,7 @@ backend Java actual, o la **API nueva** (opción C, carpeta `api/`, con Docker).
 
 Esta guía cubre el perfil **on-premise**: un equipo que es servidor y cliente a la vez (o una LAN fija), sin
 internet obligatorio, abierto en `http://127.0.0.1:8080`. Para publicar la API nueva a usuarios remotos
-detrás de un proxy con TLS (perfil **servidor**), la referencia única es [`api/DESPLIEGUE.md`](api/DESPLIEGUE.md).
+detrás de un proxy con TLS (perfil **servidor**), la referencia única es [`api-inventario/api/DESPLIEGUE.md`](api-inventario/api/DESPLIEGUE.md).
 
 ---
 
@@ -186,7 +188,7 @@ aparece un aviso sobre `TRUST_PROXY`, siga lo que dice.
 ### Servidor con usuarios remotos (proxy inverso con TLS)
 
 Es el perfil **servidor**: mismo contenedor, pero las variables, el proxy (ejemplo nginx), las cookies
-`Secure` y los límites por IP están en [`api/DESPLIEGUE.md`](api/DESPLIEGUE.md). Puntos que más fallan:
+`Secure` y los límites por IP están en [`api-inventario/api/DESPLIEGUE.md`](api-inventario/api/DESPLIEGUE.md). Puntos que más fallan:
 
 - `TRUST_PROXY` es la IP con la que el proxy **llega al contenedor**, no siempre `127.0.0.1`: con Docker
   suele ser la puerta de enlace de la red Docker. Si falta, la API escribe una vez en el registro

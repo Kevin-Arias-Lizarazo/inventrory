@@ -1,5 +1,7 @@
 # CLAUDE.md — Port de la API de Inventario a Node.js
 
+> **ARCHIVO HISTÓRICO — No operativo.** Este documento es el plan histórico del port a Node.js del antiguo monorepo; **no** es el contrato del repositorio paraguas. Describe una etapa ya cerrada y parte de un layout retirado (`backend/`, `api/`, `frontend/` en un mismo árbol). El contrato vigente de la API es [`api-inventario/CLAUDE.md`](api-inventario/CLAUDE.md); la implementación se explica en [`api-inventario/api/GUIA-PORT.md`](api-inventario/api/GUIA-PORT.md).
+
 Este archivo manda. Si algo de `AGENTS.md`, `HANDOFF.md` o `README.md` lo contradice, gana este archivo
 (esos documentos describen el backend Java actual). El diseño completo y razonado está en
 `docs/diseno-port.md`: léelo antes de la primera tarea de cada sesión.

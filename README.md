@@ -1,141 +1,83 @@
-# Inventario
+# Inventario — repositorio paraguas
 
-Sistema de gestión de inventario con **Spring Boot** (backend) + **React/Vite** (frontend).
+Este repositorio es el **índice del proyecto**, no la aplicación ejecutable. El sistema quedó dividido en dos repositorios independientes: la API y el cliente web. Aquí se conserva la documentación paraguas y el registro histórico; el código, los comandos y el despliegue vigentes están en cada repositorio hijo.
 
-## Levantar la aplicación usando solo Docker
+## Estado actual
 
-No necesitas instalar Java, Gradle ni Node localmente: todo se compila y ejecuta dentro de contenedores.
-
-### Requisitos
-
-- Docker con **Docker Compose** (v2). En Windows/Mac viene incluido con Docker Desktop.
-
-### Primer arranque
-
-```bash
-docker compose up --build
-```
-
-Esto hace dos cosas:
-
-1. **Compila dentro del contenedor** el jar del backend (Gradle + JDK 17 en un stage intermedio) y levanta la API.
-2. Levanta el **servidor de desarrollo de React** (Node 22 + Vite) que sirve la app con hot-reload.
-
-Cuando termine, abre:
-
-| Servicio | URL |
+| Aspecto | Situación |
 | --- | --- |
-| Frontend (React dev server) | http://localhost:5173 |
-| API / backend | http://localhost:8080 |
+| Organización | Dos repositorios separados, con contratos acordados entre ellos. |
+| API | Node.js 26.13.0, Express 5, Drizzle y SQLite. Dueña de `/api`, la base, la autenticación y los respaldos. |
+| Cliente | React 19 + Vite 8 con Node 22. Consume `/api` y `/archivos`; no incluye servidor ni base de datos. |
+| Arranca desde la raíz | **No.** No hay compose operativo ni ruta de build aquí; los compose de la raíz son históricos. |
+| Servir la SPA | La API solo sirve estáticos si `SPA_DIR` apunta a una carpeta con `index.html`; sin esa variable responde únicamente la API. |
+| Arranque automático | Prohibido por regla del dueño: los compose vigentes declaran `restart: "no"`. El arranque y la detención son manuales. |
 
-> El frontend (5173) hace proxy de `/api` y `/archivos` hacia el contenedor `inventario` (8080), así que en el navegador solo usas `http://localhost:5173`.
+## Mapa de carpetas
 
-### Vuelta a levantar / parar
+| Carpeta | Qué contiene | Documentación de referencia |
+| --- | --- | --- |
+| [`api-inventario/`](api-inventario/) | Repositorio independiente de la API REST: Node.js, Express, Drizzle y SQLite. Remoto: `github.com/Kevin-Arias-Lizarazo/api-inventario.git`. | [README](api-inventario/README.md) · [AGENTS](api-inventario/AGENTS.md) · [CLAUDE (contrato vigente)](api-inventario/CLAUDE.md) · [Instalación en servidor](api-inventario/INSTALACION-SERVIDOR.md) · [Despliegue en Linux](api-inventario/INSTRUCCIONES_DESPLIEGUE_LINUX.md) · [Guía de despliegue](api-inventario/api/DESPLIEGUE.md) · [Guía del port](api-inventario/api/GUIA-PORT.md) · [Roadmap de la API](api-inventario/ROADMAP.md) |
+| [`inventario-front-end-web/`](inventario-front-end-web/) | Repositorio independiente del cliente web React + Vite. Remoto: `github.com/Kevin-Arias-Lizarazo/inventario-front-end-web.git`. | [README](inventario-front-end-web/README.md) · [AGENTS](inventario-front-end-web/AGENTS.md) · [Roadmap del cliente](inventario-front-end-web/ROADMAP.md) · [Despliegue estático](inventario-front-end-web/docs/despliegue-estatico.md) |
+| [`docs/`](docs/) | Registros de diseño del antiguo monolito. [`docs/diseno-port.md`](docs/diseno-port.md) quedó **superado** por la documentación de la API; no es fuente operativa. | Fuente vigente: [CLAUDE.md de la API](api-inventario/CLAUDE.md) y [GUIA-PORT.md](api-inventario/api/GUIA-PORT.md). |
+| [`reportes/`](reportes/) | Informes históricos de integración, seguridad y usabilidad. Todavía no hay `reportes/README.md`; el índice disponible es [resumen-iteraciones.md](reportes/resumen-iteraciones.md). | Solo consulta histórica. |
+| [`scripts/`](scripts/) | Scripts heredados del antiguo monorepo (Java + Vite). **No** son la ruta canónica de arranque ni de despliegue. | Los scripts vigentes están en `api-inventario/api/` y en `inventario-front-end-web/`. |
+| `.claude/`, `.atl/` | Metadatos locales de skills y registro de skills. No definen el contrato operativo del proyecto. | No requieren lectura para trabajar en los repos hijos. |
 
-```bash
-docker compose up          # levanta sin reconstruir (usa la última imagen)
-docker compose down        # detiene los contenedores
-docker compose down -v     # detiene y BORRA la base de datos y archivos subidos
-```
+## Cómo trabajar hoy
 
-### Datos y persistencia
+1. **Clonar o actualizar cada repositorio por separado.** Desde esta carpeta, `git -C api-inventario pull` y `git -C inventario-front-end-web pull` actualizan las copias locales si ya existen; si no, clonarlos desde sus remotos.
+2. **API:** seguir la ruta rápida de su [README](api-inventario/README.md).
 
-- La base de datos (SQLite) y los archivos subidos (fotos/firmas) viven en el **volumen** `inventario-data` (`/data` dentro del contenedor `inventario`).
-- Son persistentes entre reinicios: `docker compose down` **no** los borra. Solo `docker compose down -v` los elimina.
+   ```bash
+   cd api-inventario/api
+   pnpm install
+   pnpm dev
+   curl http://127.0.0.1:8080/api/instalacion/estado
+   ```
 
-### Recompilar después de cambios en el código
+3. **Cliente:** seguir la ruta rápida de su [README](inventario-front-end-web/README.md).
 
-```bash
-docker compose up --build
-```
+   ```bash
+   cd inventario-front-end-web/frontend
+   npm ci
+   npm run dev
+   ```
 
-Esto reconstruye las imágenes (recompila el jar y reinstala dependencias del frontend). El frontend, además, recarga en caliente los cambios de `frontend/src` gracias al dev server de Vite; para verlos en el navegador solo recarga la página.
+   El proxy de Vite envía `/api` y `/archivos` a `VITE_BACKEND_HOST` (por defecto `http://localhost:8080`). Para construir: `npm run lint`, `npm test` y `npm run build`.
 
-### Ver logs
+4. **Docker:** ejecutar los compose desde la raíz de cada repositorio hijo, nunca desde esta carpeta. Los vigentes están en [`api-inventario/api/`](api-inventario/api/) (`docker-compose.dev.yml`, `docker-compose.test.yml`, `docker-compose.prod.yml`) y en [`inventario-front-end-web/`](inventario-front-end-web/) (`docker-compose.yml`).
 
-```bash
-docker compose logs -f backend      # logs de la API
-docker compose logs -f frontend     # logs del dev server de React
-```
+## Contratos entre repositorios
 
-> Nota: los servicios se llaman `inventario` y `frontend` internamente; si prefieres usar esos nombres en `docker compose logs`, sirve cualquiera de los dos (`docker compose ps` los muestra).
+- La API es dueña de las rutas `/api`, de `/archivos`, de las migraciones y de las reglas de seguridad. El cliente las consume y no las redefine.
+- Los listados usan `{contenido, pagina, tamano, total, totalPaginas}` con `tamano` máximo 100; el filtrado y el orden se hacen en la API.
+- El dinero viaja en centavos enteros; el formato monetario se aplica en el cliente.
+- Un cambio de contrato requiere coordinación explícita entre ambos repositorios. El detalle está en el [README de la API](api-inventario/README.md) y en el [README del cliente](inventario-front-end-web/README.md).
 
-### Estructura de contenedores
+## Documentación histórica (no operativa)
 
-```text
-┌───────────────┐    /api, /archivos (proxy Vite)    ┌───────────────┐
-│   frontend    │ ─────────────────────────────────▶ │  inventario   │
-│ Node 22 + Vite│        http://inventario:8080      │ Spring Boot   │
-│  :5173        │                                    │  :8080        │
-└───────────────┘                                    └───────┬───────┘
-                                                            │ SQLite + uploads
-                                                     ┌──────┴───────┐
-                                                     │  volumen     │
-                                                     │ inventario-data │
-                                                     └──────────────┘
-```
+Estos archivos se conservan por su valor de registro, pero describen el antiguo monolito Java + Vite y ya no deben usarse para levantar ni desplegar el sistema:
 
-### Detalles de la configuración
+| Archivo | Estado |
+| --- | --- |
+| [CLAUDE.md](CLAUDE.md) | Plan histórico del port a Node.js; **no** es el contrato del repositorio paraguas. El contrato vigente está en [api-inventario/CLAUDE.md](api-inventario/CLAUDE.md). |
+| [CONFIGURAR-CLIENTE.md](CONFIGURAR-CLIENTE.md) | Guía retirada de instalación on-premise del monolito. |
+| [DEPLOY-WINDOWS.md](DEPLOY-WINDOWS.md) | Guía retirada de despliegue Windows con JAR. |
+| [INSTRUCCIONES_DESPLIEGUE_LINUX.md](INSTRUCCIONES_DESPLIEGUE_LINUX.md) | Guía retirada de scripts `.sh` del monolito. |
+| [HANDOFF.md](HANDOFF.md) | Handoff de la etapa Java; referencia histórica. |
+| [idea_usuario.txt](idea_usuario.txt) | Registro de la idea original del producto. |
+| `docker-compose.yml`, `docker-compose.dev.yml`, `docker-compose.prod.yml` | Compose retirados del monorepo; marcados como históricos en el encabezado. No usar. |
 
-- **`backend/Dockerfile`**: build de 2 etapas — en la primera compila el jar con la imagen `gradle:jdk17`; en la segunda copia el jar a `eclipse-temurin:17-jre-alpine` y lo ejecuta.
-- **`frontend/Dockerfile`**: imagen `node:22-alpine`, instala dependencias con `npm ci` y arranca `vite` en modo desarrollo con `--host 0.0.0.0`.
-- **`docker-compose.yml`**: define los servicios `inventario` y `frontend`, la red interna, el proxy del backend (`VITE_BACKEND_HOST=http://inventario:8080`) y el volumen de datos.
-- **`frontend/vite.config.js`**: el proxy usa `VITE_BACKEND_HOST` si está definida; si no, cae a `http://localhost:8080` (modo desarrollo local sin Docker).
+## Propiedad y seguimiento
 
-### Uso en producción (opcional)
+- El repositorio paraguas registra `api-inventario/` e `inventario-front-end-web/` como entradas gitlink (modo `160000`) sin `.gitmodules`: no hay flujo de submódulos configurado y cada copia se clona y se actualiza por separado.
+- Este repositorio versiona solo su propia documentación e historial. Una tarea de documentación paraguas **no** debe modificar archivos dentro de los repositorios hijos.
+- El roadmap de producto de este nivel está en [ROADMAP.md](ROADMAP.md); el estado por módulo vive en el [roadmap de la API](api-inventario/ROADMAP.md) y en el [roadmap del cliente](inventario-front-end-web/ROADMAP.md).
 
-El despliegue productivo compila React con Node 22, incorpora el estático en el JAR de Spring Boot y ejecuta un único contenedor Java:
+## Comprobación rápida
 
-```powershell
-.\scripts\build.ps1
-.\scripts\deploy.ps1
-```
-
-También puede ejecutarse directamente:
-
-```powershell
-docker compose -f docker-compose.prod.yml up --build -d
-```
-
-La aplicación queda disponible en http://localhost:8080. El entorno productivo usa el volumen `inventario-data`; no ejecutes `docker compose down -v` si necesitas conservar la base de datos y los archivos subidos.
-
-### Instalación en Linux
-
-Linux no utiliza archivos `.exe`; los instaladores son scripts ejecutables. Desde la raíz del proyecto:
-
-```bash
-chmod +x scripts/install.sh scripts/start.sh scripts/stop.sh
-./scripts/install.sh
-```
-
-`install.sh` verifica Docker/Compose, solicita permisos mediante `sudo` si el usuario no puede acceder al daemon, construye las imágenes y crea el contenedor productivo.
-
-Para iniciar posteriormente sin reconstruir y abrir el navegador:
-
-```bash
-./scripts/start.sh
-```
-
-Si el contenedor ya está activo, `start.sh` no reconstruye la imagen; espera la API y abre `http://localhost:8080`. Para detenerlo sin borrar datos:
-
-```bash
-./scripts/stop.sh
-```
-
-Requisitos Linux: Docker Engine, Docker Compose v2, `curl` y un navegador compatible con `xdg-open` o `sensible-browser`.
-
-Para instrucciones detalladas y recreación manual de los scripts si se dañan, consulta `INSTRUCCIONES_DESPLIEGUE_LINUX.md`.
-
-En Windows también están disponibles `scripts/install.ps1`, `scripts/start.ps1` y `scripts/stop.ps1`. `start.ps1` espera la respuesta de `/api/empleados` y abre automáticamente `http://localhost:8080`.
-
-Para verificar todo el despliegue productivo:
-
-```powershell
-.\scripts\verify-deploy.ps1
-```
-
-En Linux:
-
-```bash
-./scripts/verify-deploy.sh
-```
+- [ ] Los README de la API y del cliente abren y explican sus propios comandos.
+- [ ] No se ejecuta `docker compose` ni build desde la raíz paraguas.
+- [ ] Los repositorios hijos siguen sin estar ignorados por `.gitignore` (`git check-ignore -v api-inventario inventario-front-end-web` no devuelve coincidencias).
+- [ ] Los archivos históricos conservan su aviso de no operativos.

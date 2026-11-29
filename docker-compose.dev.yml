@@ -1,3 +1,4 @@
+# ARCHIVO HISTÓRICO: describe el compose retirado del monorepo; no usar. Los compose vigentes están en api-inventario/api/.
 # docker-compose.dev.yml — modo desarrollo desde Docker
 #
 # Frontend con hot reload (Vite HMR sobre el código montado) y backend con

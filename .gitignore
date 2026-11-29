@@ -1,13 +1,6 @@
-HELP.md
-.gradle
-build/
-target/
-!gradle/wrapper/gradle-wrapper.jar
-!**/src/main/**/build/
-!**/src/test/**/build/
-
+# Repositorio paraguas: aquí solo se versionan documentación e historial.
+# Cada repositorio hijo mantiene sus propios artefactos ignorados.
 node_modules/
-frontend/dist/
 uploads/
 sesiones/
 # The API's session-database migrations are source code, not runtime data.
@@ -20,25 +13,8 @@ logs/
 # Signing key generated at runtime: the current DATA_DIR/secreto-firma and the pre-C10 DATA_DIR/.secreto-firma.
 secreto-firma
 .secreto-firma
-# Node API data folder when it runs from api/ with DATA_DIR=./data (database, generated keys, install token)
-api/data/
 *.db
 *.pid
-app_out.txt
-app_err.txt
-build_out.txt
-frontend/build_front.txt
-app.out.log
-app.err.log
-backend/src/main/resources/static/
-
-# Ejecutable generado localmente por scripts/Instalar-Accesos.ps1
-/Detener-Inventario.exe
-# Artefactos del modo JAR (generados localmente)
-/app.jar
-/Iniciar-JAR.exe
-/Detener-JAR.exe
-/data/
 
 ### STS ###
 .apt_generated

@@ -1,6 +1,18 @@
 # Roadmap / Tareas pendientes
 
-Documento de trabajo: tareas aprobadas y pendientes para implementar en futuras sesiones.
+> **ARCHIVO PARAGUAS — No es el plan de ejecución.** La implementación ya no se hace en este repositorio: vive en [`api-inventario/`](api-inventario/) y en [`inventario-front-end-web/`](inventario-front-end-web/). El estado por módulo se consulta en el [roadmap de la API](api-inventario/ROADMAP.md) y en el [roadmap del cliente](inventario-front-end-web/ROADMAP.md). Este archivo conserva el roadmap **de producto**; no añadir aquí estado de código.
+
+Documento de trabajo: tareas aprobadas y pendientes para implementar en futuras sesiones. Las fases productivas siguen vigentes como intención, pero su ejecución y verificación se hacen en los repositorios hijos.
+
+| Fase de producto | API (`api-inventario/`) | Cliente (`inventario-front-end-web/`) |
+| --- | --- | --- |
+| A — Prestaciones y tipos de contrato | Módulos `catalogos-prestaciones` y `contratos` presentes; ver detalle en su roadmap. | `Contratos.jsx`: a confirmar. |
+| A.5 — Listados estándar | Contrato de paginación y filtros presente; cobertura total: a confirmar. | `useListaPaginada`: completada el 2026-09-06 según su roadmap; conviene reverificar. |
+| B — Archivo base de siembra | Pendiente; formato y seeds definitivos: a confirmar. | No aplica todavía. |
+| C — Detalle de proyecto con costo | `detalle-proyecto`, `asignaciones` y `gastos-proyecto` presentes; costo agregado: a confirmar. | Pantalla de detalle con costo: a confirmar. |
+| D — Modales a páginas | No aplica. | A confirmar (opcional). |
+
+> Los estados de esta tabla son de alto nivel y no sustituyen la verificación en el código de cada repositorio.
 
 ---
 

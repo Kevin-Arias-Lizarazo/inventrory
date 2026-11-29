@@ -1,5 +1,7 @@
 # HANDOFF — Proyecto Inventario (2026-08-26)
 
+> **ARCHIVO HISTÓRICO — No operativo.** Refleja el estado del antiguo monorepo Java + Vite, con hashes, rutas y tareas que ya no describen este repositorio. Para retomar el trabajo, usar el [README paraguas](README.md) y los documentos vigentes de [`api-inventario/`](api-inventario/) e [`inventario-front-end-web/`](inventario-front-end-web/).
+
 > Este documento consolida TODO el contexto acumulado: decisiones de arquitectura,
 > convenciones, estado del repo, funcionalidades implementadas, lo que falta por
 > hacer, y lo que quedó sin commitear. Sirve como punto de partida para quien

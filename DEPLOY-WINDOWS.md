@@ -1,5 +1,7 @@
 # Despliegue productivo en Windows 11 (maquina de bajos recursos)
 
+> **ARCHIVO HISTÓRICO — No operativo.** Corresponde al despliegue del antiguo JAR de Spring Boot del monorepo. El despliegue vigente se documenta en [`api-inventario/api/DESPLIEGUE.md`](api-inventario/api/DESPLIEGUE.md) y en [`api-inventario/INSTRUCCIONES_DESPLIEGUE_LINUX.md`](api-inventario/INSTRUCCIONES_DESPLIEGUE_LINUX.md); el cliente se publica como estático según [`inventario-front-end-web/docs/despliegue-estatico.md`](inventario-front-end-web/docs/despliegue-estatico.md).
+
 > Esta guía es del **backend Java** actual. Para la API nueva (`api/`): on-premise en
 > `CONFIGURAR-CLIENTE.md` ("OPCIÓN C"); perfil servidor y referencia de variables en `api/DESPLIEGUE.md`.
 

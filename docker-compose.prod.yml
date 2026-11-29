@@ -1,3 +1,4 @@
+# ARCHIVO HISTÓRICO: describe el compose retirado del monorepo; no usar. Los compose vigentes están en api-inventario/api/.
 services:
   inventario:
     build:
