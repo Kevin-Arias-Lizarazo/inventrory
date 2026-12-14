@@ -64,7 +64,7 @@ Spec/design conflicts, resolved here (binding unless the owner objects):
 - [x] 2.5 RED: `test/nucleo/cadena.test.js` for missing `modo`, `hash-previo-inconsistente`, `registro-con-hash`, tamper, fork, gap (`contiguo`), empty chain, looping reader (`orden`), reader error propagates
 - [x] 2.6 `src/nucleo/cadena.js`: `HASH_GENESIS`, `MODO_*`, `canonico`, `calcularHash`, `verificarEslabon`, `verificarCadena`
 - [x] 2.7 `src/nucleo/paginacion.js` (envelope, clamp `tamano`, LIKE escape) + `test/nucleo/paginacion.test.js`
-- [ ] 2.8 `test/vectores/vectores.json` per spec R9.4 categories + RFC 8785 samples; generate hashes once, cross-check with independent implementation and unmodified api-inventario code, freeze; record sha256 in `test/vectores/README.md` (PARTIAL: vectors, runner, generator written; digest generation + freeze pending, see apply-progress)
+- [ ] 2.8 `test/vectores/vectores.json` per spec R9.4 categories + RFC 8785 samples; generate hashes once, cross-check with independent implementation and unmodified api-inventario code, freeze; record sha256 in `test/vectores/README.md` (PARTIAL: vectors, runner, generator written; digest generation + freeze pending, see apply-progress) — congelado bloqueado por «puedes ejecutar» (decisión del dueño 2026-12-15); breve en docs/contratos/puntos-abiertos-breve.md P16
 - [x] 2.9 `test/vectores/ejecutor.js` + `test/nucleo/vectores.test.js` (named factories for `undefined`, NaN, Date, bigint, lone surrogate)
 - [x] 2.10 Test: import audit asserts `src/nucleo/**` has no non-relative imports
 

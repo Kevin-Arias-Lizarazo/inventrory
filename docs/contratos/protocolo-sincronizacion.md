@@ -303,6 +303,8 @@ Decisión del dueño (2026-12-09): «como vamos a hacer nativo podemos manejar l
 
 ## 6. Puntos abiertos
 
+> Resumen de una decisión por punto, con evidencia y recomendación: [`puntos-abiertos-breve.md`](puntos-abiertos-breve.md).
+
 Estado al cierre de la unidad D6 (oleadas L48). Los resueltos se conservan con su resolución; las decisiones del dueño citadas no cambian.
 
 - **Resueltos:** P2, P3, P4, P6, P7, P8, P9, P10 y P12 (del lado de la nube).
