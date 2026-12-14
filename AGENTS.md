@@ -1,19 +1,32 @@
-# Instrucciones del repositorio paraguas
+# Reglas para agentes
 
-Este repositorio es el **índice y archivo histórico** del proyecto. La aplicación ya no vive aquí: la API está en `api-inventario/` y el cliente web en `inventario-front-end-web/`.
+Este repositorio paraguas es el **repositorio principal de documentación y reglas** del producto Inventario. Los repositorios hijos guardan el código, un README mínimo (qué es, stack y cómo levantarlo) y un `AGENTS.md` mínimo que remite aquí.
 
-## Reglas para agentes
+## Reglas por proyecto
 
-1. **Identificar el repositorio antes de actuar.** Si la tarea toca código, endpoints, migraciones o despliegue, trabajar dentro del repositorio hijo correspondiente y obedecer sus reglas.
-2. **Los documentos de los repositorios hijos son autoridad.** Para la API mandan [`api-inventario/AGENTS.md`](api-inventario/AGENTS.md) y [`api-inventario/CLAUDE.md`](api-inventario/CLAUDE.md); para el cliente manda [`inventario-front-end-web/AGENTS.md`](inventario-front-end-web/AGENTS.md).
-3. **No editar repositorios hijos en tareas de documentación paraguas.** Este repositorio versiona solo sus propios documentos e historial.
-4. **No hay build ni despliegue en la raíz.** Los `docker-compose*.yml` y los scripts de aquí son históricos. Los compose vigentes están en `api-inventario/api/` y en `inventario-front-end-web/`.
-5. **Conservar el historial con aviso.** Los documentos retirados se mantienen con un aviso de archivo en el encabezado; no se borran ni se presentan como instrucciones operativas.
-6. **Prohibido el arranque automático.** Ningún contenedor, servicio ni script se registra para iniciarse solo; los compose vigentes usan `restart: "no"`.
-7. **Idioma de los artefactos:** español neutro para documentación, mensajes visibles y comentarios de texto. Los identificadores y nombres de código existentes se conservan.
+Antes de trabajar en un proyecto, leer sus reglas completas:
+
+| Proyecto | Qué es | Reglas |
+| --- | --- | --- |
+| `api-inventario/` | API REST local: Node.js, Express, Drizzle y SQLite. | [`docs/api-inventario/reglas.md`](docs/api-inventario/reglas.md) |
+| `inventario-front-end-web/` | Cliente web: React y Vite. | [`docs/inventario-front-end-web/reglas.md`](docs/inventario-front-end-web/reglas.md) |
+| `nube-inventario/` | Réplica en la nube de solo lectura: Node.js, PostgreSQL y MongoDB. | [`docs/nube-inventario/reglas.md`](docs/nube-inventario/reglas.md) |
+| `app-nube-inventario/` | App Android nativa de solo lectura: Kotlin. | [`docs/app-nube-inventario/reglas.md`](docs/app-nube-inventario/reglas.md) |
+
+- Los contratos compartidos entre repositorios están en [`docs/contratos/`](docs/contratos/).
+- Los artefactos de trabajo de cada proyecto (openspec, tareas ODD, diseño) viven en `docs/<proyecto>/`.
+
+## Reglas comunes
+
+1. **Identificar el proyecto antes de actuar.** El código se cambia en el repositorio hijo; la documentación y las reglas, aquí.
+2. **Prohibido el arranque automático.** Ningún contenedor, servicio ni script se registra para iniciarse solo; los compose usan `restart: "no"`.
+3. **Los documentos retirados se borran.** Su texto queda en el historial de git (`git log -- <archivo>`); no se conservan copias con aviso de archivo.
+4. **Idioma:** español neutro en documentación y mensajes visibles. Los identificadores y nombres de código existentes se conservan.
+5. **Código legible antes que comentarios.** Intentar escribir código que no necesite comentarios; comentar solo el porqué que no es evidente.
+6. **Cantidades siempre en milésimas** (enteros).
+7. **`CLAUDE.md` no existe** y no se crea en ningún repositorio; las reglas viven en este `AGENTS.md` y en `docs/<proyecto>/reglas.md`.
 
 ## Referencias
 
-- Índice general y estado actual: [`README.md`](README.md).
-- Roadmap de producto en este nivel: [`ROADMAP.md`](ROADMAP.md); el estado por módulo está en los roadmaps de los repositorios hijos.
-- Reglas del dueño y contratos vigentes: documentación de `api-inventario/` e `inventario-front-end-web/`.
+- Índice del producto: [`README.md`](README.md).
+- Roadmap de producto: [`ROADMAP.md`](ROADMAP.md).

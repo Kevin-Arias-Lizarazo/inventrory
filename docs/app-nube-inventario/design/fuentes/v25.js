@@ -1,0 +1,10 @@
+const r=screen("V25 · Estado de la réplica");
+appBar(r,"Estado de la réplica",{back:true,actions:["refresh-cw"]});
+const b=body(r,{gap:12});
+const h=card(b,{name:"Resumen",gap:8,padding:[20,20]});
+const hr=R(h,{name:"Estado",gap:12});const ic=R(hr,{name:"Icono",width:40,height:40,cornerRadius:20,justifyContent:"center",fill:C.okC});Ic(ic,"cloud-check",22,C.ok);
+const ht=F(hr,{name:"Textos",gap:2});T(ht,"Al día",{fontSize:22,lineHeight:1.27});T(ht,"Última aplicación hace 12 min",{fontSize:14,fill:C.onv});
+TW(h,"La nube guarda una copia de la base local de la empresa. Los datos se marcan «desactualizados» cuando la última copia supera el umbral.",{fontSize:14,fill:C.onv});
+kv(b,[["Última aplicación","2026-12-10 14:29 UTC"],["Último seq aplicado","48213"],["Último seq confirmado","48215"],["Pendientes por aplicar","2"],["Umbral de desactualizado","24 h"]]);
+sec(b,"Último error de aplicación");
+banner(b,{tone:"neu",ic:"triangle-alert",t:"seq 47990 · RESTRICCION_FK",d:"Línea de compra sin producto asociado. 2026-12-08 07:02 UTC"});

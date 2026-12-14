@@ -13,11 +13,11 @@ Cargar cuando el usuario pida mejorar seguridad o usabilidad del proyecto, endur
 
 ## Hard Rules
 
-- `CLAUDE.md` del proyecto manda: no ejecutar nada sin "puedes ejecutar", no dependencias nuevas sin preguntar, toda ruta con `ruta()`, auditoría en la misma transacción, `restart: "no"` siempre.
+- `docs/api-inventario/reglas.md` del paraguas manda: no ejecutar nada sin "puedes ejecutar", no dependencias nuevas sin preguntar, toda ruta con `ruta()`, auditoría en la misma transacción, `restart: "no"` siempre.
 - No tocar `backend/` (Java). Tocar `frontend/` solo con permiso explícito en la sesión; si la mejora lo requiere, pedirlo con una sola pregunta.
 - Cada cambio DEBE funcionar en los dos perfiles (ver Decision Gates). La diferencia entre perfiles vive SOLO en variables de entorno validadas en `api/src/config/index.js`, nunca en `if` dispersos por el código.
 - El perfil por defecto es el más seguro: on-premise (`127.0.0.1`, sin proxy, CORS vacío o exacto). Abrir red exige configuración explícita.
-- No romper el contrato HTTP (C1–C6 de `CLAUDE.md`). Un cambio de contrato se pregunta antes.
+- No romper el contrato HTTP (C1–C6 de `docs/api-inventario/reglas.md`). Un cambio de contrato se pregunta antes.
 - Una iteración = una unidad de trabajo pequeña (1 hallazgo, ≤ ~300 líneas) con su prueba en `api/test/` y su doc actualizada.
 - Nunca debilitar un control existente para ganar usabilidad; buscar la alternativa que mantenga ambos.
 
@@ -37,13 +37,13 @@ Cargar cuando el usuario pida mejorar seguridad o usabilidad del proyecto, endur
 
 ## Execution Steps
 
-1. Leer `CLAUDE.md`, `docs/diseno-port.md` y el último `reportes/iteracion-*.md` si existe (no repetir lo ya hecho).
+1. Leer `AGENTS.md`, `docs/api-inventario/reglas.md` y el último reporte de iteración en `docs/api-inventario/` si existe (no repetir lo ya hecho).
 2. Elegir el eje de la iteración (seguridad o usabilidad); si el usuario no lo dijo, alternar respecto a la anterior.
 3. Auditar contra `references/checklist.md` en ambos perfiles. Citar evidencia `archivo:línea`; sin evidencia no hay hallazgo.
 4. Presentar como máximo 3 hallazgos priorizados y recomendar uno. Esperar confirmación.
 5. Implementar el elegido siguiendo la arquitectura (capas, `ruta()`, `dependencias/`). Agregar o ajustar la prueba.
-6. Actualizar la doc afectada: `CONFIGURAR-CLIENTE.md` (on-premise), `INSTRUCCIONES_DESPLIEGUE_LINUX.md` / `DEPLOY-WINDOWS.md` (servidor), `.env` de ejemplo.
-7. Escribir `reportes/iteracion-AAAA-MM-DD.md` con el formato de `assets/reporte-iteracion.md`.
+6. Actualizar la doc afectada en `docs/api-inventario/` (instalación on-premise y despliegue en servidor) y el `.env` de ejemplo.
+7. Escribir `docs/api-inventario/reportes/iteracion-AAAA-MM-DD.md` con el formato de `assets/reporte-iteracion.md`.
 
 ## Output Contract
 
@@ -57,4 +57,4 @@ Responder en español, corto:
 
 - `references/checklist.md` — checklist de seguridad y usabilidad por perfil.
 - `assets/reporte-iteracion.md` — plantilla del reporte de iteración.
-- `../../../CLAUDE.md` — reglas no negociables del proyecto.
+- `../../../docs/api-inventario/reglas.md` — reglas no negociables del proyecto.

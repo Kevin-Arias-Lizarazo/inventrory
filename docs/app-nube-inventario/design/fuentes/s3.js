@@ -1,0 +1,11 @@
+const r=screen("S3 · Crear clave");
+appBar(r,"Crear clave",{back:true});
+const b=body(r,{padding:[8,24,24,24],gap:20});
+banner(b,{tone:"info",ic:"key-round",t:"Debe cambiar la clave temporal",d:"Es su primer ingreso. Cree una clave propia para continuar."});
+const fm=F(b,{name:"Formulario",gap:16});
+field(fm,"Usuario","lgomez");
+field(fm,"Clave temporal","••••••••••••",{trail:"eye"});
+field(fm,"Clave nueva","•••••",{trail:"eye",error:"La clave debe tener al menos 8 caracteres"});
+field(fm,"Repetir clave nueva","",{trail:"eye"});
+btn(fm,"Guardar y entrar","filled");
+TW(b,"Al guardar se cierran sus otras sesiones abiertas. La clave nueva debe ser distinta de la temporal.",{fontSize:12,lineHeight:1.33,fill:C.onv});

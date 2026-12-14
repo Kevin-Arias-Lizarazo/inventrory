@@ -1,0 +1,12 @@
+const r=screen("S2 · Iniciar sesión");
+const b=body(r,{padding:[48,24,24,24],gap:24});
+const hd=F(b,{name:"Marca",gap:16});
+const lg=R(hd,{name:"Logotipo",width:56,height:56,cornerRadius:16,fill:C.pri,justifyContent:"center"});Ic(lg,"package",28,C.onPri);
+const tt=F(hd,{name:"Títulos",gap:4});T(tt,"Iniciar sesión",{fontSize:28,lineHeight:1.29});TW(tt,"app-nube-inventario · consulta del inventario en la nube",{fontSize:14,fill:C.onv});
+const fm=F(b,{name:"Formulario",gap:16});
+field(fm,"Usuario","lgomez",{focus:true});
+field(fm,"Contraseña","••••••••••",{trail:"eye"});
+btn(fm,"Iniciar sesión","filled");
+const ft=F(b,{name:"Pie",gap:8,padding:[8,0,0,0]});
+const d=R(ft,{name:"Equipo",gap:8});Ic(d,"shield-check",18,C.ok);T(d,"Este equipo está activado",{fontSize:14,fill:C.onv});
+TW(ft,"La sesión dura como máximo 24 horas. El usuario y la contraseña nunca se guardan en el teléfono.",{fontSize:12,lineHeight:1.33,fill:C.onv});

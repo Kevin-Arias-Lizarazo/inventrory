@@ -1,0 +1,22 @@
+const r=screen("Más · Menú y sesión");
+appBar(r,"Más",{actions:[]});
+const b=body(r,{gap:12});
+const ac=card(b,{name:"Cuenta",gap:12});
+const ar=R(ac,{name:"Usuario",gap:16});
+const av=R(ar,{name:"Avatar",width:48,height:48,cornerRadius:24,justifyContent:"center",fill:C.priC});T(av,"LG",{fontSize:16,fontWeight:500,fill:C.onPriC});
+const at=F(ar,{name:"Textos",gap:4});T(at,"lgomez",{fontSize:16,fontWeight:500,lineHeight:1.5});badge(at,"SUPERVISOR","pri");
+const sv=R(ac,{name:"Vigencia",gap:8});Ic(sv,"clock",16,C.onv);T(sv,"La sesión vence hoy a las 22:15",{fontSize:12,lineHeight:1.33,fill:C.onv});
+sec(b,"Consultas");
+const l=list(b);
+item(l,{lead:{ic:"folder-kanban"},t:"Proyectos",s:"Costos y gastos por proyecto"});
+item(l,{lead:{ic:"receipt"},t:"Compras",s:"Cuentas por pagar, pagos y saldos"});
+item(l,{lead:{ic:"truck"},t:"Proveedores"});
+sec(b,"Nube");
+const n=list(b);
+item(n,{lead:{ic:"cloud"},t:"Estado de la réplica",s:"Al día · hace 12 min"});
+item(n,{lead:{ic:"smartphone"},t:"Este equipo",s:"Redmi Note 13 · Bodega",s2:"Activación vigente hasta 2027-03-09",chev:false});
+const lo=F(b,{name:"Cerrar sesión",gap:8,padding:[8,0,0,0]});
+btn(lo,"Cerrar sesión","outlined",{icon:"log-out"});
+TW(lo,"Se borran la sesión y los datos guardados en este teléfono. El equipo sigue activado.",{fontSize:12,lineHeight:1.33,fill:C.onv,textAlign:"center"});
+
+bottomNav(r,4);

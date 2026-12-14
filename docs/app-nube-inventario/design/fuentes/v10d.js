@@ -1,0 +1,13 @@
+const r=screen("V10 · Detalle de empleado");
+appBar(r,"Carlos Andrés Ruiz",{back:true,sub:"EMP-011 · Oficial de obra"});
+const b=body(r,{gap:12});
+const hd=R(b,{name:"Cabecera",gap:16});
+const av=R(hd,{name:"Avatar",width:56,height:56,cornerRadius:28,justifyContent:"center",fill:C.priC});T(av,"CR",{fontSize:20,fontWeight:500,fill:C.onPriC});
+const ht=F(hd,{name:"Textos",gap:4});badge(ht,"Contratado","ok");T(ht,"Ingreso 2024-03-04",{fontSize:14,fill:C.onv});
+kv(b,[["Documento","80123456"],["Teléfono","310 555 0142"],["Correo","cruiz@constructora.co"],["Dirección","Cra. 45 # 12-30, Medellín"]]);
+sec(b,"Equipamiento");
+const e=list(b);
+item(e,{lead:{ic:"hard-hat"},over:"EPP · 2026-06-12",t:"Casco de seguridad H-700",s:"Vence 2026-12-15",b:[["Vence en 5 días","warn"]]});
+item(e,{lead:{ic:"hard-hat"},over:"EPP · 2026-08-01",t:"Botas de seguridad dieléctricas",s:"Vence 2027-08-01"});
+item(e,{lead:{ic:"wrench"},over:"HERRAMIENTA · 2026-12-02",t:"Taladro percutor DCD996",s:"Obra Torre Belén · Cant. 1",b:[["Activa","pri"]]});
+item(e,{lead:{ic:"shirt"},over:"ROPA · 2026-07-15",t:"Dotación segundo semestre",s:"Sin observaciones"});

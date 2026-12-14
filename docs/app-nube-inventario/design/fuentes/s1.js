@@ -1,0 +1,12 @@
+const r=screen("S1 · Activar este equipo");
+const b=body(r,{padding:[48,24,24,24],gap:24});
+const hd=F(b,{name:"Marca",gap:16});
+const lg=R(hd,{name:"Logotipo",width:56,height:56,cornerRadius:16,fill:C.pri,justifyContent:"center"});Ic(lg,"smartphone",28,C.onPri);
+const tt=F(hd,{name:"Títulos",gap:8});T(tt,"Activar este equipo",{fontSize:28,lineHeight:1.29});
+TW(tt,"Escriba el código de activación que le entregó el administrador. Se pide una sola vez: la activación dura 90 días.",{fontSize:14,fill:C.onv});
+const fm=F(b,{name:"Formulario",gap:16});
+field(fm,"Código de activación","K7QF-2M9D-8XWA",{focus:true});
+field(fm,"Nombre del equipo (opcional)","Redmi Note 13 · Bodega",{help:"De 1 a 100 caracteres. Ayuda al administrador a reconocer este teléfono."});
+btn(fm,"Activar","filled");
+const ft=F(b,{name:"Pie",gap:8});
+TW(ft,"¿No tiene código? Pídalo al administrador; se genera desde el cliente web.",{fontSize:12,lineHeight:1.33,fill:C.onv});

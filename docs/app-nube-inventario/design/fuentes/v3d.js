@@ -1,0 +1,17 @@
+const r=screen("V3 · Detalle de herramienta");
+appBar(r,"Taladro percutor DCD996",{back:true,sub:"HER-0012 · DeWalt"});
+const b=body(r,{gap:12});
+const hd=R(b,{name:"Cabecera",gap:16});
+const im=F(hd,{name:"Sin imagen",width:72,height:72,cornerRadius:12,fill:C.s2,alignItems:"center",justifyContent:"center",gap:2});Ic(im,"image-off",24,C.out);T(im,"Sin imagen",{fontSize:10,lineHeight:1.4,fill:C.out});
+const ds=F(hd,{name:"Descripción"});TW(ds,"Taladro percutor inalámbrico 20 V, mandril de 1/2\", dos baterías.",{fontSize:14,fill:C.onv});
+const tl=R(b,{name:"Cantidades",gap:8,alignItems:"start"});tile(tl,"Total","4");tile(tl,"Disponibles","1",{vc:C.warn});tile(tl,"Asignadas","3");
+kv(b,[["Dañadas","0"],["Perdidas","0"],["Stock mínimo","2"],["Último costo",money(68990000)],["Costo promedio",money(65245050)]]);
+sec(b,"Asignaciones");
+const a=list(b);
+item(a,{lead:{ini:"CR"},t:"Carlos Andrés Ruiz",s:"Obra Torre Belén · 2026-12-02 · Cant. 1",b:[["Activa","pri"]]});
+item(a,{lead:{ini:"DP"},t:"Diana Patiño",s:"Bodega Logística Itagüí · 2026-11-18 · Cant. 2",b:[["Activa","pri"]]});
+item(a,{lead:{ini:"JM"},t:"Jhon Fredy Mosquera",s:"Bodega central · 2026-11-03 · Cant. 1",b:[["Devuelta 2026-11-28","ok"]]});
+sec(b,"Movimientos");
+const m=list(b);
+item(m,{lead:{ic:"arrow-down-left",bg:C.okC,fg:C.ok},t:"ENTRADA",s:"2026-10-14 · Compra FAC-8812",r:"2",chev:false});
+item(m,{lead:{ic:"arrow-up-right"},t:"SALIDA",s:"2026-11-03 · Asignación a empleado",r:"1",chev:false});

@@ -1,16 +1,15 @@
-# Roadmap / Tareas pendientes
+# Roadmap de producto
 
-> **ARCHIVO PARAGUAS — No es el plan de ejecución.** La implementación ya no se hace en este repositorio: vive en [`api-inventario/`](api-inventario/) y en [`inventario-front-end-web/`](inventario-front-end-web/). El estado por módulo se consulta en el [roadmap de la API](api-inventario/ROADMAP.md) y en el [roadmap del cliente](inventario-front-end-web/ROADMAP.md). Este archivo conserva el roadmap **de producto**; no añadir aquí estado de código.
-
-Documento de trabajo: tareas aprobadas y pendientes para implementar en futuras sesiones. Las fases productivas siguen vigentes como intención, pero su ejecución y verificación se hacen en los repositorios hijos.
+Fases aprobadas y pendientes del producto. La implementación se hace en los repositorios hijos; el estado detallado de cada proyecto está en `docs/<proyecto>/` (ver [`README.md`](README.md)).
 
 | Fase de producto | API (`api-inventario/`) | Cliente (`inventario-front-end-web/`) |
 | --- | --- | --- |
 | A — Prestaciones y tipos de contrato | Módulos `catalogos-prestaciones` y `contratos` presentes; ver detalle en su roadmap. | `Contratos.jsx`: a confirmar. |
 | A.5 — Listados estándar | Contrato de paginación y filtros presente; cobertura total: a confirmar. | `useListaPaginada`: completada el 2026-09-06 según su roadmap; conviene reverificar. |
 | B — Archivo base de siembra | Pendiente; formato y seeds definitivos: a confirmar. | No aplica todavía. |
-| C — Detalle de proyecto con costo | `detalle-proyecto`, `asignaciones` y `gastos-proyecto` presentes; costo agregado: a confirmar. | Pantalla de detalle con costo: a confirmar. |
+| C — Detalle de proyecto con costo | `detalle-proyecto` devuelve totales (materiales y consumibles, mano de obra y otros gastos); la mano de obra es una estimación por salario y días con minuta, sin prestaciones. | Pantalla de detalle con costo: a confirmar. |
 | D — Modales a páginas | No aplica. | A confirmar (opcional). |
+| E — Réplica en la nube y app móvil | Emisor de sincronización: propuesto, sin código. | No aplica (la app móvil es un repositorio aparte). |
 
 > Los estados de esta tabla son de alto nivel y no sustituyen la verificación en el código de cada repositorio.
 
@@ -66,11 +65,10 @@ Objetivo: normalizar tipos de contrato y calcular prestaciones/seguridad social 
 - Panel "Prestaciones": desglose calculado (snapshot) + extras + total.
 
 ### A.8 Migración / seguridad
-- `ddl-auto:update` crea tablas nuevas; runner siembra catálogos y parámetros si faltan (sin romper instalaciones).
+- Las migraciones crean las tablas nuevas y la siembra agrega catálogos y parámetros si faltan (sin romper instalaciones).
 - Admin edita catálogos/parámetros; LECTOR solo ve; USUARIO/SUPERVISOR gestionan contratos.
 
 ### A.9 Verificación
-- compileJava + bootJar, lint/build, suites auth/api/react/sse, Docker.
 - Probar: cambiar un parámetro no altera snapshot previo; recálculo sí.
 
 ---
@@ -85,7 +83,7 @@ Objetivo: un contrato uniforme para TODAS las vistas de tabla (incluidos histori
 - `GET /api/{recurso}/paginado?pagina=0&tamano=50&q=...&{campo}={valor}&orden={campo}&dir=asc|desc`
 - `q` = búsqueda libre por texto (nombre, documento, código, id…); filtros por campo (ej. `empleadoId`, `fechaDesde`/`fechaHasta`, `estado`, `devuelta`); `orden`/`dir` validados contra una lista blanca de campos ordenables.
 - Respuesta: `{contenido,pagina,tamano,total,totalPaginas}` (ya existente). Los params son **opcionales y aditivos**: no rompen clientes que no los usan.
-- Filtros y orden se aplican en SQL (Spring Data JPA con `PageRequest` + `Sort` + predicados), nunca en memoria.
+- Filtros y orden se aplican en SQL, nunca en memoria.
 
 ### Recursos a cubrir (todos los que tienen tabla, incluido historial)
 - Catálogos: consumibles, materiales, epp, herramientas, proveedores, códigos.
@@ -130,6 +128,21 @@ Objetivo: crear un **archivo de datos base** (SQL/JSON/seed script) que iniciali
 
 ---
 
-## Notas / pendientes menores
-- Los archivos `.atl/` (registro de skills: `.atl/skill-registry.cache.json`, `.atl/skill-registry.md`) quedan staged sin commitear. Decidir: ignorarlos (`.gitignore`) o commitearlos aparte.
-- Confirmar despliegue del rediseño del frontend (router + Home + menú sectorizado) con `docker compose -f docker-compose.prod.yml up --build -d`.
+## Fase E — Réplica en la nube de solo lectura y app móvil (en curso)
+
+Objetivo: consultar todo el inventario de forma remota sin poder modificarlo, con respaldos verificables y estado de sincronización visible. La instalación local (detrás de NAT) empuja sus cambios; la nube nunca llama al local ni escribe en él.
+
+| Pieza | Repositorio | Estado | Documento |
+| --- | --- | --- | --- |
+| Réplica en la nube (`nube-v1`) | `nube-inventario/` | Implementada y probada en la rama `feat/nube-v1-05-activacion`; sin integrar a `main` ni remoto. | [`docs/nube-inventario/`](docs/nube-inventario/) |
+| Contrato de sincronización | `nube-inventario/` | Vigente del lado de la nube; puntos abiertos (entre ellos P1, forma de `cambios[]`). | [`docs/contratos/`](docs/contratos/) |
+| Emisor de sincronización | `api-inventario/` | Propuesto, sin código. Bloqueado por los vectores de la cadena sin congelar (tarea 2.8 de la nube) y por P1. | [`docs/api-inventario/`](docs/api-inventario/) |
+| App Android de solo lectura (`movil-v1`) | `app-nube-inventario/` | Especificación y diseño aprobados (2026-12-10); plan por tramos sin iniciar. | [`docs/app-nube-inventario/`](docs/app-nube-inventario/) |
+
+Decisiones del dueño pendientes: cómo entregar la rama de la nube, límites definitivos de sincronización, dónde se guardan y cifran los respaldos fuera del equipo, hosting e interfaz web de consulta. Los 4 reportes PDF de la nube se generarán en el cliente web desde rutas JSON.
+
+---
+
+## Pendientes del dueño fuera de las fases
+
+Borradores en [`docs/issues-pendientes.md`](docs/issues-pendientes.md): devolución al proveedor que no reduce el saldo de la compra, trazabilidad del costo de insumos, costo mensual del empleado ingresado a mano y permisos propios del rol SUPERVISOR. Todos esperan una decisión del dueño.
