@@ -12,7 +12,7 @@ Estado de las tareas de interfaz recuperadas del roadmap histórico. Solo se mar
 
 ## Pendientes por la nube (propuesta, sin alcance decidido)
 
-Fuente: `nube-inventario/docs/protocolo-sincronizacion.md` (§3 y §5) y `nube-inventario/docs/contrato-acceso-v1.md` (§3, §4 y §5.5). Son obligaciones que la nube atribuye al cliente web; el dueño todavía no decidió que este cliente hable con la nube, por lo que **no forman parte del alcance actual**.
+Fuente: `docs/contratos/protocolo-sincronizacion.md` (§3 y §5) y `docs/contratos/contrato-acceso-v1.md` (§3, §4 y §5.5). Son obligaciones que la nube atribuye al cliente web; el dueño todavía no decidió que este cliente hable con la nube, por lo que **no forman parte del alcance actual**.
 
 - [ ] **Reportes PDF en el cliente:** la API de la nube no sirve `/api/reportes/*.pdf` (decisión del dueño). El cliente tendría que generar los cuatro reportes (inventario, valor del inventario, alertas de reposición y facturas) a partir de rutas JSON. Hoy `Reportes.jsx` descarga esos PDF ya generados por la API local.
 - [ ] **Primer ingreso con clave temporal:** el login con clave temporal responde 403 `Debe cambiar la clave temporal`; la única acción permitida es crear la clave nueva con `POST /api/auth/cambiar-clave` en la nube (con CSRF obtenido antes de `GET /api/auth/csrf`). Hoy el cliente no tiene esa pantalla.

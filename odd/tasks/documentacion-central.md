@@ -19,8 +19,8 @@ El paraguas pasa a ser el repositorio principal de documentación y reglas. Los 
 - [x] T2 S4-S7 worker: api-inventario → `docs/api-inventario/`; reglas completas del hijo en `docs/<proyecto>/reglas.md`; README y AGENTS mínimos en el hijo.
 - [x] T3 S4-S7 worker: inventario-front-end-web → `docs/inventario-front-end-web/`; reglas completas del hijo en `docs/<proyecto>/reglas.md`; README y AGENTS mínimos en el hijo.
 - [x] T4 S4-S7 worker: app-nube-inventario → `docs/app-nube-inventario/` (openspec, diseño); reglas completas del hijo en `docs/<proyecto>/reglas.md`; README y AGENTS mínimos en el hijo.
-- [ ] T5 S4-S7 worker: nube-inventario → `docs/nube-inventario/` (openspec, odd/tasks, docs) y `docs/contratos/`; reglas completas del hijo en `docs/<proyecto>/reglas.md`; README y AGENTS mínimos en el hijo. Requiere que la sesión del tramo 5 esté en pausa.
-- [ ] T6 S8 parent: commits de documentación, uno por repositorio, solo con los archivos de esta tarea.
+- [x] T5 S4-S7 worker: nube-inventario → `docs/nube-inventario/` (openspec, odd/tasks, docs) y `docs/contratos/`; reglas completas del hijo en `docs/<proyecto>/reglas.md`; README y AGENTS mínimos en el hijo. Requiere que la sesión del tramo 5 esté en pausa.
+- [x] T6 S8 parent: commits de documentación, uno por repositorio, solo con los archivos de esta tarea.
 
 ## Log
 
@@ -28,3 +28,4 @@ El paraguas pasa a ser el repositorio principal de documentación y reglas. Los 
 - L2 Respuestas del dueño a las preguntas de estructura: AGENTS.md «Todo en el paraguas; el hijo deja un AGENTS.md mínimo»; artefactos «Sí, todo al paraguas»; organización «agregar la referencia al proyecto».
 - L3 Decisión técnica del padre: las reglas completas de cada proyecto viven en `docs/<proyecto>/reglas.md` del paraguas; el AGENTS.md del paraguas solo tiene las reglas comunes y enlaza esas reglas, para no cargar a todos los agentes con las reglas de todos los proyectos.
 - L4 Commits de documentación: api-inventario 251f414, inventario-front-end-web 2bde51a, app-nube-inventario 4c26b2f; paraguas en el commit que contiene este registro. T5 (nube-inventario) espera que la sesión del tramo 5 esté en pausa. Sin actualizar los punteros (gitlinks) de los hijos en el paraguas ni los archivos `.atl/`, `PANORAMA.md`, `PLAN-MEJORAS-SKILLS.md` y `docs/issues-pendientes.md` del dueño.
+- L5 T5 committed nube-inventario 05ccbb4 (docs/openspec/odd moved; child minimal). GitHub repos created private via API: Kevin-Arias-Lizarazo/nube-inventario and app-nube-inventario; remotes added. A creation attempt before that returned "name already exists": the first POST had actually created them despite the empty response; the duplicate-creation probe was harmless and no repo was deleted (test repo prueba-curl-nube was deleted).

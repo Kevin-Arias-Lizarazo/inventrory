@@ -1,0 +1,67 @@
+schema: spec-driven
+
+context: |
+  Project: nube-inventario (new, empty child repo of the umbrella "inventrory"; no code yet).
+  Tech stack: UNDECIDED - to be resolved in exploration/design.
+  Sibling candidate defaults (api-inventario): Node.js 26 ESM + JSDoc (@ts-check), Express 5, Zod, Drizzle + better-sqlite3, hexagonal architecture, Docker-only, pnpm with exact pinned versions.
+  Testing: no runner yet (strict_tdd false until one exists).
+  Style: resource/entity/module names in Spanish, code comments in English; generated SDD artifacts in English.
+
+strict_tdd: false
+
+testing:
+  runner: none
+  layers:
+    unit: false
+    integration: false
+    e2e: false
+  coverage: false
+  quality:
+    linter: false
+    type_checker: false
+    formatter: false
+  note: "No stack yet. Re-run sdd-init testing detection once a stack and runner are chosen."
+
+delivery:
+  strategy: ask-on-risk
+  review_budget_lines: 800
+
+conventions:
+  candidate_defaults_from_siblings:
+    - Docker-only execution (dev, test, prod); nobody installs the runtime on the host
+    - pnpm only, exact versions (no ^ or ~), engines and packageManager pinned
+    - Hexagonal layering with explicit mappers and no enums
+    - Spanish names for resources/entities/modules, English code comments
+    - No auto-start or auto-restart of containers or services (owner rule, restart "no")
+  status: candidates only - not binding on nube-inventario until adopted in design
+  sibling_references:
+    - ../api-inventario/AGENTS.md
+    - ../api-inventario/AGENTS.md
+
+rules:
+  proposal:
+    - Include rollback plan for risky changes
+    - State explicitly which sibling conventions are adopted or rejected
+  specs:
+    - Use Given/When/Then for scenarios
+    - Use RFC 2119 keywords (MUST, SHALL, SHOULD, MAY)
+  design:
+    - Resolve the undecided stack first, with rationale and tradeoffs
+    - Include sequence diagrams for complex flows
+    - Document architecture decisions with rationale
+  tasks:
+    - Group by phase, use hierarchical numbering
+    - Keep tasks completable in one session
+    - Forecast against the 800 changed-line review budget (ask-on-risk)
+  apply:
+    guidelines:
+      - Write only inside nube-inventario/; never modify api-inventario/ or inventario-front-end-web/
+      - Follow adopted conventions once the stack is decided
+    tdd: false
+    test_command: ""
+  verify:
+    test_command: ""
+    build_command: ""
+    coverage_threshold: 0
+  archive:
+    - Warn before merging destructive deltas

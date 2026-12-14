@@ -2,9 +2,9 @@
 
 > Estado: **borrador de especificación** (solo documentación; no hay código). Incluye las decisiones del dueño del 2026-12-09 (captura de cambios, datos que viajan e invitaciones); los demás puntos siguen abiertos (sección 6).
 > Propósito: que esta API envíe su historial de cambios a `nube-inventario`, la réplica de solo lectura, sin alterar el contrato HTTP actual.
-> Autoridad del formato en el cable: [`nube-inventario/docs/protocolo-sincronizacion.md`](../../nube-inventario/docs/protocolo-sincronizacion.md) (el «contrato»). Este documento no repite rutas, sobres ni códigos de respuesta: los cita. Si algo de aquí contradice el contrato o los specs de `nube-v1`, mandan ellos. Para la API manda [`reglas.md`](reglas.md).
+> Autoridad del formato en el cable: [`nube-inventario/docs/protocolo-sincronizacion.md`](../contratos/protocolo-sincronizacion.md) (el «contrato»). Este documento no repite rutas, sobres ni códigos de respuesta: los cita. Si algo de aquí contradice el contrato o los specs de `nube-v1`, mandan ellos. Para la API manda [`reglas.md`](reglas.md).
 
-Convención de citas: `§n` = sección del contrato; `Pn` = punto abierto del contrato (§6); `SYNC Rn`, `CAD Rn`, `ACT Rn` = specs `sincronizacion`, `cadena-hashes` y `activacion-dispositivos` de `nube-inventario/openspec/changes/nube-v1/specs/`; `tasks` = `nube-v1/tasks.md`; `design` = `nube-v1/design.md`; `Nn` = punto abierto nuevo de este documento (sección 6); «Decisión del dueño (2026-12-09)» = decisión tomada por el dueño en esa fecha, que manda sobre las propuestas de este documento. Las rutas de archivo sin prefijo son relativas a `api/` del repositorio [`api-inventario`](../../api-inventario/api/).
+Convención de citas: `§n` = sección del contrato; `Pn` = punto abierto del contrato (§6); `SYNC Rn`, `CAD Rn`, `ACT Rn` = specs `sincronizacion`, `cadena-hashes` y `activacion-dispositivos` de `docs/nube-inventario/openspec/changes/nube-v1/specs/`; `tasks` = `nube-v1/tasks.md`; `design` = `nube-v1/design.md`; `Nn` = punto abierto nuevo de este documento (sección 6); «Decisión del dueño (2026-12-09)» = decisión tomada por el dueño en esa fecha, que manda sobre las propuestas de este documento. Las rutas de archivo sin prefijo son relativas a `api/` del repositorio [`api-inventario`](../../api-inventario/api/).
 
 ---
 

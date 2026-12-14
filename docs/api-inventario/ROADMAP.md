@@ -77,7 +77,7 @@ Crear un archivo de datos base (SQL, JSON o script idempotente) que inicialice e
 
 ## Sincronización con `nube-inventario` — PROPUESTO (sin iniciar)
 
-Cambio de seguimiento del lado de la API para alimentar la réplica de solo lectura `nube-inventario` (change `nube-v1` de ese repositorio). Especificación en borrador: [`sincronizacion-nube.md`](sincronizacion-nube.md); formato en el cable: [`nube-inventario/docs/protocolo-sincronizacion.md`](../../nube-inventario/docs/protocolo-sincronizacion.md), que manda ante cualquier diferencia. No hay código en `api/src/`.
+Cambio de seguimiento del lado de la API para alimentar la réplica de solo lectura `nube-inventario` (change `nube-v1` de ese repositorio). Especificación en borrador: [`sincronizacion-nube.md`](sincronizacion-nube.md); formato en el cable: [`nube-inventario/docs/protocolo-sincronizacion.md`](../contratos/protocolo-sincronizacion.md), que manda ante cualquier diferencia. No hay código en `api/src/`.
 
 Alcance previsto (detalle y fuentes en el borrador):
 
@@ -86,7 +86,7 @@ Alcance previsto (detalle y fuentes en el borrador):
 - Copia del núcleo de cadena de hashes y de los vectores compartidos; posible refactor de `bitacora.js` (a reevaluar).
 - Activación de la instalación con el token de arranque de la nube y custodia de la credencial fuera de `inventario.db`.
 - Vista local de lo que falta por subir y acceso de usuarios a la nube con contraseña temporal.
-- Importación de la exportación de la nube para continuar una instalación en una máquina nueva ([`nube-inventario/docs/exportacion-instalacion.md`](../../nube-inventario/docs/exportacion-instalacion.md)).
+- Importación de la exportación de la nube para continuar una instalación en una máquina nueva ([`nube-inventario/docs/exportacion-instalacion.md`](../nube-inventario/docs/exportacion-instalacion.md)).
 
 Bloqueos antes de empezar: vectores de la cadena sin congelar en `nube-inventario` (tarea 2.8), forma definitiva de `cambios[]` (punto abierto P1 del protocolo) y los demás puntos abiertos de la sección 6 del borrador. Cualquier endpoint nuevo se agrega sin modificar los existentes.
 

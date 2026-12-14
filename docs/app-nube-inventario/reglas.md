@@ -12,7 +12,7 @@ Este archivo es el documento normativo para agentes que trabajan en `app-nube-in
 | Decisiones del dueño (D1–D7) y puntos abiertos (`M#`) | [`openspec/changes/movil-v1/design.md`](openspec/changes/movil-v1/design.md), secciones «Decisiones del dueño» y «Puntos abiertos» |
 | Contrato de pantallas (campos, rutas, filtros, estados y errores por pantalla) | [`openspec/changes/movil-v1/vistas.md`](openspec/changes/movil-v1/vistas.md) |
 | Diseño visual (tokens, navegación, marcos y estados) | [`design/README.md`](design/README.md) y [`design/capturas/`](design/capturas/) (D5) |
-| Contrato de la nube (rutas, credenciales, mensajes, códigos de estado, frescura) | [`contrato-acceso-v1.md`](../nube-inventario/docs/contrato-acceso-v1.md), [`protocolo-sincronizacion.md`](../nube-inventario/docs/protocolo-sincronizacion.md) y [`openspec/changes/nube-v1/`](../nube-inventario/openspec/changes/nube-v1/) de `nube-inventario` |
+| Contrato de la nube (rutas, credenciales, mensajes, códigos de estado, frescura) | [`contrato-acceso-v1.md`](../contratos/contrato-acceso-v1.md), [`protocolo-sincronizacion.md`](../contratos/protocolo-sincronizacion.md) y [`openspec/changes/nube-v1/`](../nube-inventario/openspec/changes/nube-v1/) del paraguas |
 | Reglas generales del proyecto | [`AGENTS.md`](../../AGENTS.md) del repositorio paraguas |
 
 ## Reglas para agentes
@@ -20,7 +20,7 @@ Este archivo es el documento normativo para agentes que trabajan en `app-nube-in
 ### Especificación y contrato
 
 1. **La especificación manda.** Si el código y la especificación no coinciden, se corrige primero la especificación, con aprobación del dueño.
-2. **El contrato de la nube no se redefine aquí.** Rutas, nombres de cookies, mensajes de error y códigos de estado se copian tal cual de `nube-inventario` ([`contrato-acceso-v1.md`](../nube-inventario/docs/contrato-acceso-v1.md), [`protocolo-sincronizacion.md`](../nube-inventario/docs/protocolo-sincronizacion.md)). Si el móvil necesita algo que la nube no ofrece, se registra como punto abierto (`M#` en `design.md`) y se resuelve en `nube-inventario`, nunca con un rodeo en el cliente.
+2. **El contrato de la nube no se redefine aquí.** Rutas, nombres de cookies, mensajes de error y códigos de estado se copian tal cual de `nube-inventario` ([`contrato-acceso-v1.md`](../contratos/contrato-acceso-v1.md), [`protocolo-sincronizacion.md`](../contratos/protocolo-sincronizacion.md)). Si el móvil necesita algo que la nube no ofrece, se registra como punto abierto (`M#` en `design.md`) y se resuelve en `nube-inventario`, nunca con un rodeo en el cliente.
 3. **Nada sin fuente.** Cada requisito cita su origen (`R#` de un spec de la nube, archivo o decisión `D#`). Lo que no tiene fuente o no está decidido va a «Puntos abiertos» de `design.md`, no al spec. Los puntos abiertos se respetan: no se cierran por iniciativa propia.
 4. **`vistas.md` es el contrato de pantallas.** Cada pantalla implementada muestra los campos, filtros y estados que allí figuran, sin agregar datos que la nube no envía. El subconjunto de pantallas de la v1 lo decide el dueño (`M11`).
 

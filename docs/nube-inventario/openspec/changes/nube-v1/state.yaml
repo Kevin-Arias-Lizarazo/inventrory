@@ -1,0 +1,56 @@
+change: nube-v1
+project: nube-inventario
+artifact_store: openspec
+execution_mode: auto
+delivery_strategy: ask-on-risk
+review_budget_lines: 800
+phases:
+  explore: skipped
+  propose: done
+  spec: done
+  design: done
+  tasks: done
+  apply: done  # every task of phases 1-10 except 2.8 (freeze of test/vectores/vectores.json); post-wave units D1-D6 done (oleadas L34-L48); see apply-progress.md
+  verify: done  # tramo 3 and 4 verifies; tramo 5 T6 (no blockers); waves A-C (one blocker fixed in 3a528f9); oleadas L28-L32; last full suite 757/757 after D5 (oleadas L47), D6 focused only (L48)
+  archive: pending  # after the owner decides the delivery (split the branch, push, PR) and 2.8 is frozen
+branches:
+  tracker: feat/nube-v1  # 8d05fe8 planning
+  tramo1: feat/nube-v1-01-scaffolding  # 55ae5db
+  tramo2: feat/nube-v1-02-nucleo  # 68cf1ef, 73a3bd3
+  tramo3: feat/nube-v1-03-dependencias  # head 3f1e7c1
+  tramo4: feat/nube-v1-04-http  # head 21cfb49
+  tramos5-10: feat/nube-v1-05-activacion  # tramo 5 + waves A-D, to be split by path at delivery (oleadas L2)
+capabilities:
+  - sincronizacion
+  - activacion-dispositivos
+  - consulta
+  - respaldos
+  - cadena-hashes
+follow_up:
+  repo: api-inventario
+  scope: outbox, sync client, cadena core refactor of bitacora.js, copy of the frozen vectors, local pending-upload view, "connect to the cloud" portal with initial load from seq 1, PDF reports rendered by the web client
+next_recommended:
+  - owner decision on delivery (split feat/nube-v1-05-activacion into chained tramo branches, push, PR)
+  - task 2.8 (freeze vectors)
+  - sdd-archive after delivery
+decisions:
+  users_source: separate cloud password (R11.B, 2026-12-05); invite mechanism superseded by cloud-ADMIN-issued 24 h temporary passwords (tramo 5 L4); Auth0 rejected
+  pins: pg 8.23.1 and mongodb 7.10.0 approved (2026-12-05); mongodb pinned at 7.9.1 because 7.10.0 was inside the 7-day minimumReleaseAge (d536312)
+  backup_trigger: host scheduler runs one-shot `docker compose run --rm respaldo` daily; owner-approved single exception to the no-auto-start rule, only once a local server has connected (oleadas L34, b9fefe1)
+  stale_threshold: 24h, configurable (STALE_UMBRAL_HORAS)
+  lector_money: local parity, LECTOR sees money
+  replicated_tables: 45; local auditoria and intentos_login are logs and are not replicated (owner 2026-12-09; oleadas L36-L37, 5039a55)
+  pdf_reports: rendered by the web client from JSON routes; the API serves no PDF (owner, oleadas L33)
+  cloud_admin: cloud-only ADMIN account with console-printed temporary password (tramo 5 L2)
+  emergency_commands: purga, cuarentena, revocar-dispositivo independent CLI commands (tramo 5 L9); restablecer-admin added (oleadas A5)
+  users_cloud_password: no invitations; cloud ADMIN issues 24 h temporary random passwords, forced change at first login (protocolo P9; drizzle/0002_sin_invitaciones.sql)
+  installation_identity: activation carries the machine identificador; another machine is refused until habilitar-cambio-instalacion (oleadas L42-L43, L46; D5 f952f68, migration 0006); replaces the D4 approval flow (dac8f87)
+  export_new_machine: exportar-para-instalacion CLI creates an unpublished export, users without password hashes; download endpoint later (oleadas L44-L45, L48; D6 378975d)
+pending_owner_decisions:
+  - upsert of the corrupt mark during a restore (oleadas L25)
+  - delivery strategy for feat/nube-v1-05-activacion (oleadas L32)
+  - provisional sync limits (5 MB, 500 eventos, 600 requests/min per installation; protocolo P15)
+  # resolved: replaced-installation block until the operator decides by CLI (tramo 5 L16): implemented by D4 (dac8f87), then replaced by D5 (oleadas L42-L46, f952f68)
+  - export download endpoint, and whether pendientesAplicar = 0 is enforced before an export (oleadas L48)
+  - open protocol points P1 (cambios[] shape), P5 (503 outside the spec), P11 (credential rotation), P13 (money as double precision in the replica vs integer cents in the specs), P14 (schemaVersion 1 inference), P16 (vectors, task 2.8), P17 (divergence detection) (docs/protocolo-sincronizacion.md section 6)
+  - off-host backup copy and encryption (respaldos R8)
