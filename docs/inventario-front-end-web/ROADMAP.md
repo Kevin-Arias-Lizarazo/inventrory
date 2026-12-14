@@ -12,11 +12,13 @@ Estado de las tareas de interfaz recuperadas del roadmap histórico. Solo se mar
 
 ## Pendientes por la nube (propuesta, sin alcance decidido)
 
+> **Estado: preparación documentada; alcance sin decidir.** La verificación de las rutas de la nube, los puntos de contacto en el cliente y las decisiones abiertas del dueño están en [`nube-preparacion.md`](nube-preparacion.md).
+
 Fuente: `docs/contratos/protocolo-sincronizacion.md` (§3 y §5) y `docs/contratos/contrato-acceso-v1.md` (§3, §4 y §5.5). Son obligaciones que la nube atribuye al cliente web; el dueño todavía no decidió que este cliente hable con la nube, por lo que **no forman parte del alcance actual**.
 
-- [ ] **Reportes PDF en el cliente:** la API de la nube no sirve `/api/reportes/*.pdf` (decisión del dueño). El cliente tendría que generar los cuatro reportes (inventario, valor del inventario, alertas de reposición y facturas) a partir de rutas JSON. Hoy `Reportes.jsx` descarga esos PDF ya generados por la API local.
-- [ ] **Primer ingreso con clave temporal:** el login con clave temporal responde 403 `Debe cambiar la clave temporal`; la única acción permitida es crear la clave nueva con `POST /api/auth/cambiar-clave` en la nube (con CSRF obtenido antes de `GET /api/auth/csrf`). Hoy el cliente no tiene esa pantalla.
-- [ ] **Frescura de la réplica:** leer las cabeceras `X-Replica-*` (`X-Replica-Fecha`, `X-Replica-Seq`) para mostrar la fecha de los datos; `X-Replica-Fecha` es la fecha que deben imprimir los reportes.
+- [ ] **Reportes PDF en el cliente:** la API de la nube no sirve `/api/reportes/*.pdf` (decisión del dueño). El cliente tendría que generar los cuatro reportes (inventario, valor del inventario, alertas de reposición y facturas) a partir de rutas JSON. Hoy `Reportes.jsx` descarga esos PDF ya generados por la API local. Preparación en [`nube-preparacion.md`](nube-preparacion.md) §1.
+- [ ] **Primer ingreso con clave temporal:** el login con clave temporal responde 403 `Debe cambiar la clave temporal`; la única acción permitida es crear la clave nueva con `POST /api/auth/cambiar-clave` en la nube (con CSRF obtenido antes de `GET /api/auth/csrf`). Hoy el cliente no tiene esa pantalla. Preparación en [`nube-preparacion.md`](nube-preparacion.md) §2.
+- [ ] **Frescura de la réplica:** leer las cabeceras `X-Replica-*` (`X-Replica-Fecha`, `X-Replica-Seq`) para mostrar la fecha de los datos; `X-Replica-Fecha` es la fecha que deben imprimir los reportes. Preparación en [`nube-preparacion.md`](nube-preparacion.md) §3.
 
 ## Criterio para cerrar
 
