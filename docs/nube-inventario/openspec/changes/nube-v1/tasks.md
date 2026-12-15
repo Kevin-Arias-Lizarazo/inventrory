@@ -64,7 +64,7 @@ Spec/design conflicts, resolved here (binding unless the owner objects):
 - [x] 2.5 RED: `test/nucleo/cadena.test.js` for missing `modo`, `hash-previo-inconsistente`, `registro-con-hash`, tamper, fork, gap (`contiguo`), empty chain, looping reader (`orden`), reader error propagates
 - [x] 2.6 `src/nucleo/cadena.js`: `HASH_GENESIS`, `MODO_*`, `canonico`, `calcularHash`, `verificarEslabon`, `verificarCadena`
 - [x] 2.7 `src/nucleo/paginacion.js` (envelope, clamp `tamano`, LIKE escape) + `test/nucleo/paginacion.test.js`
-- [ ] 2.8 `test/vectores/vectores.json` per spec R9.4 categories + RFC 8785 samples; generate hashes once, cross-check with independent implementation and unmodified api-inventario code, freeze; record sha256 in `test/vectores/README.md` (PARTIAL: vectors, runner, generator written; digest generation + freeze pending, see apply-progress)
+- [x] 2.8 `test/vectores/vectores.json` per spec R9.4 categories + RFC 8785 samples; generate hashes once, cross-check with independent implementation and unmodified api-inventario code, freeze; record sha256 in `test/vectores/README.md` (FROZEN: `cadena-legado-1` rows and stored hashes come from the unmodified api-inventario `bitacora.js` `registrar`; sha256 `96b88af497b563f371d0ed5cdf6b5920057fa36e425d832619711b7ae4237a73` recorded in `test/vectores/README.md` and `docs/contratos/protocolo-sincronizacion.md` §4; see apply-progress)
 - [x] 2.9 `test/vectores/ejecutor.js` + `test/nucleo/vectores.test.js` (named factories for `undefined`, NaN, Date, bigint, lone surrogate)
 - [x] 2.10 Test: import audit asserts `src/nucleo/**` has no non-relative imports
 

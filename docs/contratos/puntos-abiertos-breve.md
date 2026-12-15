@@ -13,7 +13,7 @@
 | P13 | **Aprobado** | v1 mantiene `double precision` sin reescalar; se auditan las 18 columnas en 10 tablas. | `docs/contratos/protocolo-sincronizacion.md:329` |
 | P14 | **Aprobado** | `api-inventario` declara la constante `ESQUEMA_VERSION = 1`. | `docs/contratos/protocolo-sincronizacion.md:330` |
 | P15 | **Aprobado** | Se confirman 5 MB y 500 eventos por lote; el límite de 600 peticiones por minuto por instalación pasa a variable de entorno en la nube. | `docs/contratos/protocolo-sincronizacion.md:331` |
-| P16 | **Pendiente** | Congelar los vectores necesita que el dueño diga «puedes ejecutar». | `docs/contratos/protocolo-sincronizacion.md:332` |
+| P16 | **Resuelto (2026-12-15)** | Vectores congelados tras «puedes ejecutar» acotado; sha256 `96b88af497b563f371d0ed5cdf6b5920057fa36e425d832619711b7ae4237a73` (verificado con implementación independiente, RFC 8785 y bitacora.js sin modificar). | `protocolo-sincronizacion.md` §4; `nube-inventario/test/vectores/README.md` |
 | P17 | **Aprobado** | Resumen periódico por tabla como detección de divergencias, implementado después de que exista el primer emisor. | `docs/contratos/protocolo-sincronizacion.md:333` |
 | P12 | **Residuo** | Un evento por transacción local (`docs/api-inventario/sincronizacion-nube.md:81`). | `docs/contratos/protocolo-sincronizacion.md:328` |
 
