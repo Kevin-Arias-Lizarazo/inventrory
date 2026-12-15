@@ -18,7 +18,7 @@ La nube **no usa JWT**. Todos los tokens son valores opacos y aleatorios que la 
 
 | Credencial | Quién la tiene | Cómo viaja | Vida | El frontend la… |
 |---|---|---|---|---|
-| Token de arranque | Operador del servidor (consola o archivo `DATA_DIR/bootstrap-token`) | Cuerpo de `POST /api/activacion/instalacion` | Un solo uso | No la toca |
+| Token de arranque | Operador del servidor (consola o archivo `DATA_DIR/bootstrap-token`) | Cuerpo de `POST /api/activacion/instalacion` | Un solo uso; vence a los `TOKEN_ARRANQUE_TTL_DIAS` días (365 por defecto, mínimo 365) | No la toca |
 | Credencial de instalación | Servidor local (`api-inventario`) | `Authorization: Bearer <credencial>` | Hasta que se revoca | No la toca |
 | `dispositivo_token` | Navegador activado | Cookie HttpOnly, Secure, SameSite=Strict, `Path=/` | 90 días (`DISPOSITIVO_TTL_DIAS`) | No la puede leer; solo la envía |
 | Token de acceso | Aplicación web | `Authorization: Bearer <accessToken>` | 10 minutos | Lo guarda **solo en memoria** |
@@ -56,7 +56,7 @@ Operador            Nube (consola)                    Servidor local            
 
 ### Pasos
 
-1. **Arrancar la nube.** Si no hay ninguna instalación activa, la consola imprime una vez el **token de arranque** y lo deja en `DATA_DIR/bootstrap-token` con permisos 0600. Cada reinicio sin instalación activa genera uno nuevo.
+1. **Arrancar la nube.** Si no hay ninguna instalación activa, la consola imprime una vez el **token de arranque** con su fecha de vencimiento y lo deja en `DATA_DIR/bootstrap-token` con permisos 0600, junto a `DATA_DIR/bootstrap-token.json` (0600) con `emitidoEn` y `expiraEn`. Vence a los `TOKEN_ARRANQUE_TTL_DIAS` días (365 por defecto; rango 365 a 3650, un valor menor impide arrancar y nombra la variable). Cada reinicio sin instalación activa genera uno nuevo.
 2. **Activar la instalación.** El servidor local llama a `POST /api/activacion/instalacion` con `{token, etiqueta, identificador}` (el identificador de su máquina, ver más abajo) y guarda la `credencial` que recibe, que se entrega una sola vez. Hasta que exista el cliente de sincronización en `api-inventario`, el operador puede hacer esta llamada a mano con `curl`.
 3. **Imprimir los datos del administrador.** En la misma operación, la nube crea el **administrador propio de la nube** (usuario `ADMIN_NUBE_USUARIO`, por defecto `admin.nube`) con una **clave temporal** que vence en 24 h. También emite el **primer código de dispositivo**, que vence en 15 min. Los tres datos salen por la consola, nunca por la respuesta HTTP.
 4. **Activar el primer equipo.** En el navegador del administrador, la pantalla «Activar este equipo» envía el código a `POST /api/activacion/dispositivo` y recibe la cookie.
@@ -77,6 +77,7 @@ Operador            Nube (consola)                    Servidor local            
 ### Si algo vence o se pierde
 
 - **Venció el código de consola** sin que haya ningún dispositivo activo: al reiniciar la nube se imprime un código nuevo y se revocan los anteriores de consola.
+- **Venció el token de arranque:** la activación lo rechaza con el mismo `401 Token de arranque invalido` que un token desconocido, sin consumir el archivo ni revelar si venció. Se emite uno nuevo con `POST /api/activacion/token` (ADMIN) o reiniciando la nube si no hay instalación activa.
 - **El administrador nunca cambió su clave temporal**: al reiniciar se imprime una clave temporal nueva.
 - **Se perdió la credencial de instalación**: el ADMIN revoca la instalación (`DELETE /api/instalacion`). Al reiniciar aparece un token de arranque nuevo y se repite el paso 2. Los dispositivos de consulta siguen funcionando.
 
@@ -116,7 +117,8 @@ Leyenda: **Cred.** = credencial que exige la ruta; **CSRF** = requiere la cabece
 | `POST /api/activacion/dispositivo` | Ninguna | No | `{codigo, etiqueta?}` | 204, sin cuerpo, con `Set-Cookie: dispositivo_token` | 401 `Codigo de activacion invalido o vencido` · 429 |
 
 - **Límites:** 5 fallos por IP cada 15 min y 50 globales cada 15 min, contados por ruta. Mientras dure el bloqueo, un código válido **no se consume**.
-- **Errores uniformes:** todos los motivos de fallo dan el mismo 401, para no revelar si el código existe, venció o ya se usó.
+- **Errores uniformes:** todos los motivos de fallo dan el mismo 401, para no revelar si el código existe, venció o ya se usó. El token de arranque sigue la misma regla: un token vencido, revocado, consumido o desconocido responde el mismo `401 Token de arranque invalido`.
+- **Vigencia del token de arranque:** vence a los `TOKEN_ARRANQUE_TTL_DIAS` días (365 por defecto; rango 365 a 3650). Al vencer no se consume el archivo, y el ADMIN puede verlo en `GET /api/activacion/token` mientras siga vigente (después responde 404).
 
 ### 5.2 Autenticación (requieren dispositivo)
 
@@ -161,11 +163,15 @@ Leyenda: **Cred.** = credencial que exige la ruta; **CSRF** = requiere la cabece
 | `GET /api/dispositivos` | No | — | 200 `{dispositivos:[{id, etiqueta, estado, creadoEn, ultimoUsoEn, expiraEn}]}` | 403 |
 | `DELETE /api/dispositivos/:id` | Sí | — | 204: revoca el dispositivo y cierra sus sesiones; no se puede reactivar | 403 · 404 |
 | `DELETE /api/instalacion` | Sí | — | 204: revoca la credencial del servidor local | 403 · 404 |
+| `GET /api/activacion/token` | No | — | 200 `{token, expiraEn, emitidoEn}` con `Cache-Control: no-store` (token pendiente y vigente; no lo consume ni lo rota) | 403 · 404 `No hay un token de arranque pendiente` |
+| `POST /api/activacion/token` | Sí | — | 201 `{token, expiraEn, emitidoEn}` con `Cache-Control: no-store`: revoca el anterior y emite uno nuevo con `TOKEN_ARRANQUE_TTL_DIAS` | 403 |
+| `DELETE /api/activacion/token` | Sí | — | 204: revoca el token sin reemplazo y borra `bootstrap-token` y su sidecar | 403 · 404 `No hay un token de arranque pendiente` |
 | `POST /api/usuarios/:id/clave-temporal` | Sí | — | 201 `{claveTemporal, expiraEn}`, que se muestra **una sola vez** | 403 · 404 `Usuario no encontrado` (inexistente o ROOT) · 409 `El usuario no esta activo` |
 | `GET /api/alertas` | No | — | 200 `{alertas:[{id, tipo, dispositivoId, creadaEn, vistaEn}]}` (primero las no vistas, 100 como máximo) | 403 |
 | `POST /api/alertas/:id/vista` | Sí | — | 204 (repetirlo no cambia nada) | 403 · 404 `Alerta no encontrada` |
 
 - **Permiso de las rutas de códigos:** `POST`, `GET` y `DELETE` de `/api/codigos` admiten cualquier sesión y comprueban el nivel ADMIN dentro de la ruta. Así, cualquier otro rol, también LECTOR, recibe 403 `No tiene permiso para emitir codigos de activacion`. Las demás rutas de esta sección responden 403 `Acceso denegado` a los otros roles.
+- **Token de arranque (S4/N7):** `GET`, `POST` y `DELETE` de `/api/activacion/token` exigen sesión ADMIN, incluido el administrador propio de la nube (`usuario.id < 0`); SUPERVISOR, USUARIO y LECTOR reciben 403 `Acceso denegado`. `GET` muestra el token en claro leído de `DATA_DIR/bootstrap-token` (el proceso en memoria solo guarda su SHA-256) y no escribe auditoría. `POST` revoca el anterior y emite uno nuevo con el vencimiento en `TOKEN_ARRANQUE_TTL_DIAS` días; `DELETE` lo revoca sin reemplazo. Ambas escrituras registran `arranque.token-emitido` y `arranque.token-revocado` (canal `nube`, actor el ADMIN, sin el token ni su hash) en la misma transacción que escriben o borran `bootstrap-token` y `bootstrap-token.json` (0600). Un token vencido o revocado deja de servir en la activación de inmediato, con el mismo `401 Token de arranque invalido`.
 - **Clave temporal:** sirve tanto para el alta como para recuperar una clave olvidada. Vence a las 24 h (`CLAVE_TEMPORAL_HORAS`) y cierra las sesiones vivas de ese usuario.
 - **`ultimoUsoEn`:** se actualiza como máximo una vez por hora.
 
