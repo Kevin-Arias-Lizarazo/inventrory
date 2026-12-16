@@ -128,6 +128,7 @@ Los contenedores se levantan y se detienen siempre a mano.
 - El build se valida con Vite 8.x (`^8.2.4` en `frontend/package.json`; 8.2.4 fijado en el lockfile) y `source-map-js` 1.2.2, fijado en el lockfile tras avisos de seguridad.
 - Último registro disponible: suite frontend 19/19. Repetir `npm test` antes de publicar.
 - No subir dependencias nuevas sin revisión previa.
+- Auditoría de dependencias vigente: [`vulnerabilidades-2026-12-16.md`](vulnerabilidades-2026-12-16.md). Registra 6 avisos de `react-router` 7.18.2 en producción (3 altos y 3 moderados, agrupados por `npm audit` en 2 entradas por `react-router-dom`), sin avisos de desarrollo, pendientes de decisión del dueño. Repetir `npm audit --json` antes de publicar y con cada cambio de versión; nunca `npm audit fix` automático.
 
 ## Documentación
 
@@ -142,6 +143,7 @@ Esta carpeta del paraguas es la documentación del cliente. El `README.md` del r
 | [`lector-codigos.md`](lector-codigos.md) | Captura de códigos por lotes y mini-formularios. |
 | [`instalacion-cliente.md`](instalacion-cliente.md) | Asistente de primera instalación, solo interfaz. |
 | [`despliegue-estatico.md`](despliegue-estatico.md) | Cómo servir `dist/`, proxy y cabeceras del sitio estático. |
+| [`vulnerabilidades-2026-12-16.md`](vulnerabilidades-2026-12-16.md) | Auditoría de dependencias del cliente: avisos, severidad y decisión pendiente. |
 | [`pantallas-admin.md`](pantallas-admin.md) | Mantenimiento, descargas y diagnóstico desde la interfaz. |
 
 - Al cambiar rutas, pantallas, comandos o variables, actualizar en el mismo cambio este archivo y el documento afectado de esta carpeta; el `README.md` del hijo solo si cambian el stack o la forma de levantarlo.

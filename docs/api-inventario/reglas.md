@@ -130,8 +130,12 @@ de menos de 24 h para el mismo `pnpm-lock.yaml` y la misma imagen, se reutiliza.
    dueño decida actualizar o aceptar con justificación escrita. Media, baja o solo desarrollo: se informa y se sigue.
 5. **Nunca arreglos automáticos:** ningún script ejecuta `pnpm audit --fix`; un cambio de versión entra con su reporte.
 
-Riesgos aceptados (solo desarrollo, no llegan a producción), según la última verificación registrada
-(2026-11-01): V1 `esbuild` ≤ 0.24.2 vía `drizzle-kit` y V2 `minimatch` < 11.0.1 vía `eslint`.
+Última verificación registrada: [vulnerabilidades-2026-12-16.md](vulnerabilidades-2026-12-16.md). Riesgos aceptados
+(solo desarrollo, no llegan a producción), según esa verificación: V1 `esbuild` ≤ 0.24.2 vía `drizzle-kit` y
+V2 `minimatch` < 11.0.8 vía `eslint`. Pendiente de decisión del dueño, registrado en el mismo reporte:
+`cross-spawn` 7.0.6 vía `eslint` (crítica y altas, solo desarrollo; no se acepta) y Node.js 26.13.0
+(severidad alta en Node, §3.0.4 detiene las pruebas hasta que el dueño actualice el pin o acepte con
+justificación escrita).
 
 ### 3.1 Prohibido: arranque o reinicio automático (regla del dueño)
 

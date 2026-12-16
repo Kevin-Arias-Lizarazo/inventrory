@@ -83,7 +83,33 @@ npm test
 
 `npm run lint` ejecuta Oxlint y tampoco contacta a la API. `npm test` usa el runner integrado de Node con `node --test "test/*.test.js"`, sin dependencias de prueba adicionales.
 
-Son pruebas de Node: **no necesitan una API en vivo**. La API en vivo se requiere únicamente para la navegación manual y para la verificación de SSE en navegador. Registro histórico: la comprobación original de esta guía terminó **19/19** con tres archivos de prueba. Estado actual de la carpeta: **cinco** archivos de prueba y **48/48** en la última corrida registrada (24 de `api`, 4 de `instalacion`, 7 de `sse-conexion`, 4 de `nube` y 9 de `reportes-pdf`; `GREEN 48/48` en [`odd/tasks/reportes-pdf-cliente.md`](../../odd/tasks/reportes-pdf-cliente.md) L2). Repita `npm test` para obtener el resultado del momento. Toda lógica nueva comprobable sin navegador debe añadir una prueba en `frontend/test/`, según [reglas.md](reglas.md).
+Son pruebas de Node: **no necesitan una API en vivo**. La API en vivo se requiere únicamente para la navegación manual y para la verificación de SSE en navegador. Registro histórico: la comprobación original de esta guía terminó **19/19** con tres archivos de prueba; la corrida registrada en [`odd/tasks/reportes-pdf-cliente.md`](../../odd/tasks/reportes-pdf-cliente.md) L2 quedó en **48/48** con cinco archivos (24 de `api`, 4 de `instalacion`, 7 de `sse-conexion`, 4 de `nube` y 9 de `reportes-pdf`). Estado medido el 2026-12-16: **seis** archivos de prueba y **55/55**, ver «Medición de cobertura 2026-12-16». Repita `npm test` para obtener el resultado del momento. Toda lógica nueva comprobable sin navegador debe añadir una prueba en `frontend/test/`, según [reglas.md](reglas.md).
+
+### Medición de cobertura 2026-12-16
+
+Comando exacto, desde `frontend/` con Node 22.23.5:
+
+```bash
+node --test --experimental-test-coverage "test/*.test.js"
+```
+
+Resultado observado: **55/55** pruebas en seis archivos (`api`, `instalacion`, `nube`, `reportes-pdf`, `snapshot-contratos` y `sse-conexion`), 0 fallidas. Totales: **líneas 92.24 %**, **ramas 83.89 %**, **funciones 92.11 %**.
+
+Archivos de `frontend/src` con cobertura, de menor a mayor por líneas (son los siete módulos que cargan las pruebas; el informe del runner no trae más):
+
+| Archivo | Líneas % | Ramas % | Funciones % |
+|---|---|---|---|
+| `formato.js` | 63.64 | 50.00 | 66.67 |
+| `api.js` | 75.60 | 82.65 | 75.00 |
+| `auth/token.js` | 92.31 | 100.00 | 83.33 |
+| `reportes/pdf.js` | 97.79 | 66.67 | 100.00 |
+| `instalacion-api.js` | 100.00 | 81.82 | 50.00 |
+| `secciones.js` | 100.00 | 81.82 | 100.00 |
+| `sse-conexion.js` | 100.00 | 86.96 | 90.91 |
+
+- `frontend/src` tiene 81 archivos; los 74 restantes (páginas y componentes `.jsx`, `main.jsx`, `App.jsx`, `hooks.js`, `eventos*.js`, `pages/**`) no los carga ninguna prueba de Node y por eso no aparecen en el informe de cobertura.
+- Las pruebas también se miden a sí mismas: `api.test.js` 97.61 % de líneas, `instalacion.test.js` 96.30 % y el resto al 100 %.
+- **No hay umbral de cobertura configurado ni exigido**; el dueño no ha decidido un mínimo. Repita el comando para obtener cifras actuales.
 
 ## 5. Build y preview
 
