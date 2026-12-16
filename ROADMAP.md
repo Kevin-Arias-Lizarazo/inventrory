@@ -9,7 +9,7 @@ Fases aprobadas y pendientes del producto. La implementación se hace en los rep
 | B — Archivo base de siembra | Pendiente; formato y seeds definitivos: a confirmar. | No aplica todavía. |
 | C — Detalle de proyecto con costo | `detalle-proyecto` devuelve totales (materiales y consumibles, mano de obra y otros gastos); la mano de obra es una estimación por salario y días con minuta, sin prestaciones. | Pantalla de detalle con costo: a confirmar. |
 | D — Modales a páginas | No aplica. | A confirmar (opcional). |
-| E — Réplica en la nube y app móvil | Emisor de sincronización: propuesto, sin código. | No aplica (la app móvil es un repositorio aparte). |
+| E — Réplica en la nube y app móvil | Emisor de sincronización implementado en la rama `feat/sincronizacion-nube-v1` (PR #2 abierto, no integrado a `main`); evidencia en [`docs/api-inventario/sincronizacion-nube.md`](docs/api-inventario/sincronizacion-nube.md). | No aplica (la app móvil es un repositorio aparte). |
 
 > Los estados de esta tabla son de alto nivel y no sustituyen la verificación en el código de cada repositorio.
 
@@ -22,6 +22,8 @@ Fases aprobadas y pendientes del producto. La implementación se hace en los rep
 Objetivo: normalizar tipos de contrato y calcular prestaciones/seguridad social según la ley colombiana, con desglose persistido como snapshot (cambiar un parámetro no afecta valores ya calculados).
 
 ### A.1 Catálogos configurables en BD (editables por admin, no rompen cálculos previos) — COMPLETADA 2026-09-06
+> **Evidencia (anotación 2026-12-15):** [`docs/api-inventario/ROADMAP.md`](docs/api-inventario/ROADMAP.md) §A.1 la registra como **PRESENTE** y el módulo existe en [`api-inventario/api/src/modulos/catalogos-prestaciones/`](api-inventario/api/src/modulos/catalogos-prestaciones/). La fecha 2026-09-06 es el registro histórico; esta pasada no reejecutó pruebas.
+>
 > Los catálogos ahora son la fuente única del cálculo: columnas `codigo/categoria/quienPaga/porcentaje/valorBase` en prestaciones, `aplica/obligatoria/porcentajeOverride` en la matriz, `umbralAuxilioTransporteSmmlv/exencionParafiscalesTrabajadores` en parámetros, calculadora catalog-driven (byte-idéntica para valores sembrados), CRUD de matriz `/api/matriz-prestaciones` y página admin `CatalogosAdmin.jsx` (rutas `/admin/catalogos`). Verificado: editar prima 8.33→9 → recálculo usa 9% (prueba viva).
 - **`tipos_contrato`**: `id, codigo, nombre, categoria` (LABORAL / PRESTACION_SERVICIOS / APRENDIZAJE).
   - Seed: `LABORAL_FIJO`, `LABORAL_INDEFINIDO`, `LABORAL_OBRA`, `LABORAL_OCASIONAL`, `PRESTACION_SERVICIOS`, `APRENDIZAJE`.
@@ -75,6 +77,8 @@ Objetivo: normalizar tipos de contrato y calcular prestaciones/seguridad social 
 
 ## Fase A.5 — Listados estándar de API: filtros + búsqueda + paginación + orden (COMPLETADA 2026-09-06)
 
+> **Evidencia (anotación 2026-12-15):** [`docs/api-inventario/ROADMAP.md`](docs/api-inventario/ROADMAP.md) §A.5 la registra como **PRESENTE** con la cobertura total de `/paginado` **a confirmar**, y el kit de paginación vive en [`api-inventario/api/src/plataforma/db/listados.js`](api-inventario/api/src/plataforma/db/listados.js). La fecha 2026-09-06 es el registro histórico; no se reverificó en esta pasada.
+>
 > **Estado:** implementada y verificada vía SDD (change `fase-a5-listados-paginados`, archive en Engram). 5 commits en main: kit de paginación + 22 recursos con `/paginado` SQL (filtros, q, orden/dir con whitelists), historiales de movimientos/devoluciones paginados, auditoría con ventana en el lector JSONL, `GET /api/minutas/resumen-inasistencias`, frontend convertido a `useListaPaginada` con orden/dir. Fix real: LEFT JOIN en rutas anidadas (commit `9402c35`).
 
 Objetivo: un contrato uniforme para TODAS las vistas de tabla (incluidos historiales: movimientos, asignaciones, minutas, entregas, auditoría), donde la API entrega la página ya filtrada/ordenada y el frontend no trae todo para filtrar en memoria.
@@ -134,12 +138,12 @@ Objetivo: consultar todo el inventario de forma remota sin poder modificarlo, co
 
 | Pieza | Repositorio | Estado | Documento |
 | --- | --- | --- | --- |
-| Réplica en la nube (`nube-v1`) | `nube-inventario/` | Implementada y probada en la rama `feat/nube-v1-05-activacion`; sin integrar a `main` ni remoto. | [`docs/nube-inventario/`](docs/nube-inventario/) |
-| Contrato de sincronización | `nube-inventario/` | Vigente del lado de la nube; puntos abiertos (entre ellos P1, forma de `cambios[]`). | [`docs/contratos/`](docs/contratos/) |
-| Emisor de sincronización | `api-inventario/` | Propuesto, sin código. Bloqueado por los vectores de la cadena sin congelar (tarea 2.8 de la nube) y por P1. | [`docs/api-inventario/`](docs/api-inventario/) |
+| Réplica en la nube (`nube-v1`) | `nube-inventario/` | Implementada y probada; los tramos se entregaron como PRs (el último, PR #4). El trabajo más reciente vive en la rama `feat/token-arranque-duracion` (PR #5): token de arranque con validez ≥ 365 días y rutas ADMIN para verlo, rotarlo y revocarlo. | [`docs/nube-inventario/`](docs/nube-inventario/) |
+| Contrato de sincronización | `nube-inventario/` | Vigente del lado de la nube; `P1` (`cambios[]`) aprobado el 2026-12-15; quedan abiertos los demás puntos de la sección 6. | [`docs/contratos/`](docs/contratos/) |
+| Emisor de sincronización | `api-inventario/` | Implementado en la rama `feat/sincronizacion-nube-v1` (PR #2 abierto, sin integrar a `main`): módulo de 20 archivos y cableado en `main.js`; vectores congelados en `nube-inventario` (commit `9c63df9`, tarea 2.8); suites 460/460, contrato 25/0 y 316/0, SSE OK ([evidencia](docs/api-inventario/sincronizacion-nube.md)). | [`docs/api-inventario/`](docs/api-inventario/) |
 | App Android de solo lectura (`movil-v1`) | `app-nube-inventario/` | Especificación y diseño aprobados (2026-12-10); plan por tramos sin iniciar. | [`docs/app-nube-inventario/`](docs/app-nube-inventario/) |
 
-Decisiones del dueño pendientes: cómo entregar la rama de la nube, límites definitivos de sincronización, dónde se guardan y cifran los respaldos fuera del equipo, hosting e interfaz web de consulta. Los 4 reportes PDF de la nube se generarán en el cliente web desde rutas JSON.
+Decisiones del dueño pendientes: la integración de las ramas abiertas (nube `feat/token-arranque-duracion`, PR #5; emisor `feat/sincronizacion-nube-v1`, PR #2), los límites definitivos de sincronización, dónde se guardan y cifran los respaldos fuera del equipo, hosting e interfaz web de consulta. Los 4 reportes PDF de la nube se generarán en el cliente web desde rutas JSON.
 
 ---
 

@@ -78,10 +78,12 @@ npm test
 | `frontend/test/api.test.js` | Cliente HTTP central: mensajes de error, renovación tras 401, CSRF y respuestas 4xx/5xx, con `fetch` simulado. |
 | `frontend/test/instalacion.test.js` | Envío del token en `X-Install-Token`, rechazo local de tokens inválidos, error 403 y fallos de red. |
 | `frontend/test/sse-conexion.test.js` | Stream con `EventSource` y temporizadores simulados: reintentos, reconexión con `sse_token` nuevo y cierre al finalizar la sesión. |
+| `frontend/test/nube.test.js` | Entrada `/nube` en el menú compartido (`frontend/src/secciones.js`): visible para ADMIN y SUPERVISOR y fuera del grupo solo-ADMIN. |
+| `frontend/test/reportes-pdf.test.js` | Motor puro de los cuatro reportes PDF del modo nube (`frontend/src/reportes/pdf.js`): documentos, importes en centavos, fechas de réplica y nombre de archivo. |
 
 `npm run lint` ejecuta Oxlint y tampoco contacta a la API. `npm test` usa el runner integrado de Node con `node --test "test/*.test.js"`, sin dependencias de prueba adicionales.
 
-Son pruebas de Node: **no necesitan una API en vivo**. La API en vivo se requiere únicamente para la navegación manual y para la verificación de SSE en navegador. En la comprobación de esta guía, `npm test` terminó 19/19 sin iniciar la API. Toda lógica nueva comprobable sin navegador debe añadir una prueba en `frontend/test/`, según [reglas.md](reglas.md).
+Son pruebas de Node: **no necesitan una API en vivo**. La API en vivo se requiere únicamente para la navegación manual y para la verificación de SSE en navegador. Registro histórico: la comprobación original de esta guía terminó **19/19** con tres archivos de prueba. Estado actual de la carpeta: **cinco** archivos de prueba y **48/48** en la última corrida registrada (24 de `api`, 4 de `instalacion`, 7 de `sse-conexion`, 4 de `nube` y 9 de `reportes-pdf`; `GREEN 48/48` en [`odd/tasks/reportes-pdf-cliente.md`](../../odd/tasks/reportes-pdf-cliente.md) L2). Repita `npm test` para obtener el resultado del momento. Toda lógica nueva comprobable sin navegador debe añadir una prueba en `frontend/test/`, según [reglas.md](reglas.md).
 
 ## 5. Build y preview
 

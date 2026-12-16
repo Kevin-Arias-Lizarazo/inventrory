@@ -1,6 +1,6 @@
 # Operación de seguridad: primer arranque y comandos de emergencia
 
-> **Estado: change `nube-v1` implementado (rama `feat/nube-v1-05-activacion`; tramo 5, comando `restablecer-admin` de la oleada A y comando `habilitar-cambio-instalacion` de la unidad D5, que reemplazó al `aceptar-instalacion` de D4, y comando `exportar-para-instalacion` de la unidad D6).** Este documento describe lo que el operador del servidor de la nube ve en la consola, los tres comandos de emergencia, el comando de recuperación del administrador de la nube, los comandos del cambio de la instalación a una máquina nueva y el procedimiento completo de ese cambio (sección 3). Las rutas HTTP y los mensajes para el cliente web están en [`contrato-acceso-v1.md`](../../contratos/contrato-acceso-v1.md).
+> **Estado: change `nube-v1` implementado (rama `feat/nube-v1-05-activacion`; tramo 5, comando `restablecer-admin` de la oleada A y comando `habilitar-cambio-instalacion` de la unidad D5, que reemplazó al `aceptar-instalacion` de D4, y comando `exportar-para-instalacion` de la unidad D6).** Este documento describe lo que el operador del servidor de la nube ve en la consola, las rutas del ADMIN para ver, emitir y revocar el token de arranque (sección 1.4), los tres comandos de emergencia, el comando de recuperación del administrador de la nube, los comandos del cambio de la instalación a una máquina nueva y el procedimiento completo de ese cambio (sección 3). Las rutas HTTP y los mensajes para el cliente web están en [`contrato-acceso-v1.md`](../../contratos/contrato-acceso-v1.md).
 > Normas de origen: requisitos R1, R2, R13, R14 y R18 de `openspec/changes/nube-v1/specs/activacion-dispositivos/spec.md` y las decisiones del dueño en `odd/tasks/nube-v1-tramo5-activacion.md` (Log L2-L9 y L16).
 
 ## 1. Primer arranque
@@ -11,7 +11,7 @@ Los secretos del arranque salen **solo por la consola** del proceso de la nube (
 
 | Momento | Líneas impresas | Vida del dato |
 |---|---|---|
-| Arranque sin instalación activa | `Token de arranque de la instalacion (un solo uso): <token>`<br>`Tambien quedo en <DATA_DIR>/bootstrap-token (solo lectura del propietario).` | Un solo uso; un reinicio lo reemplaza |
+| Arranque sin instalación activa | `Token de arranque de la instalacion (un solo uso): <token>`<br>`El token de arranque vence el <fecha ISO>`<br>`Tambien quedo en <DATA_DIR>/bootstrap-token (solo lectura del propietario).` | Un solo uso; vence a los `TOKEN_ARRANQUE_TTL_DIAS` días (365 por defecto, mínimo 365); un reinicio lo reemplaza |
 | Activación de la instalación (`POST /api/activacion/instalacion` correcto) | `Instalacion activada.` | — |
 | Ídem, si todavía no existe el administrador de la nube | `Administrador de la nube: <usuario>`<br>`Clave temporal (debe cambiarla al iniciar sesion): <clave>`<br>`La clave temporal vence el <fecha ISO>` | 24 h (`CLAVE_TEMPORAL_HORAS`) |
 | Ídem, siempre | `Codigo de activacion del primer dispositivo (un solo uso): <codigo>`<br>`El codigo vence el <fecha ISO>` | 15 min |
@@ -19,7 +19,8 @@ Los secretos del arranque salen **solo por la consola** del proceso de la nube (
 
 - **Usuario del administrador:** `ADMIN_NUBE_USUARIO`, por defecto `admin.nube`. Es una cuenta propia de la nube: no viene de la réplica.
 - **La respuesta HTTP de la activación** trae solo `{instalacionId, credencial}`. La clave temporal y el código **nunca** viajan por ahí (decisión del dueño: «Solo en la consola de la nube»).
-- **Archivo del token:** `<DATA_DIR>/bootstrap-token`, permisos 0600. En Docker, `DATA_DIR` es `/data` (volumen `api-data`). Se borra cuando la instalación se activa.
+- **Archivo del token:** `<DATA_DIR>/bootstrap-token`, permisos 0600, y a su lado `<DATA_DIR>/bootstrap-token.json` (0600) con `emitidoEn` y `expiraEn` para que el vencimiento sobreviva a un reinicio. En Docker, `DATA_DIR` es `/data` (volumen `api-data`). Ambos se borran cuando la instalación se activa o cuando el ADMIN revoca el token.
+- **Duración del token:** `TOKEN_ARRANQUE_TTL_DIAS` (365 por defecto, rango 365 a 3650). La decisión del dueño (S3) exige un mínimo de un año; un valor menor impide arrancar y nombra la variable.
 
 ### 1.2 Qué se vuelve a emitir al reiniciar
 
@@ -27,7 +28,7 @@ Cada arranque revisa tres condiciones, en este orden:
 
 | Condición al arrancar | Qué hace |
 |---|---|
-| No hay instalación activa | Genera un **token de arranque nuevo**, lo imprime y lo escribe en el archivo. El token anterior deja de servir. |
+| No hay instalación activa | Genera un **token de arranque nuevo** con su vencimiento (`TOKEN_ARRANQUE_TTL_DIAS`), lo imprime con la fecha de vencimiento y lo escribe en el archivo y su sidecar. El token anterior deja de servir. |
 | Hay instalación activa | No imprime token y borra un archivo `bootstrap-token` viejo si quedó. |
 | El administrador de la nube todavía no cambió su clave temporal | Genera e imprime una **clave temporal nueva**. La anterior deja de servir. |
 | Hay instalación activa y ningún dispositivo activo | Genera e imprime un **código de dispositivo nuevo** (15 min) y revoca los códigos de consola pendientes. |
@@ -41,6 +42,20 @@ Cada emisión deja un evento de auditoría, sin el secreto.
 3. Copiar de la consola el usuario, la clave temporal y el código.
 4. En el navegador del administrador: activar el equipo con el código, iniciar sesión con la clave temporal y crear la clave definitiva.
 5. Si el código venció antes de usarlo, reiniciar la nube: sale un código nuevo.
+
+### 1.4 Token de arranque por HTTP (ADMIN)
+
+Decisión del dueño (S4/N7 de `odd/tasks/portal-conectar-nube.md`): un ADMIN de la nube puede ver o generar el token de arranque y deshabilitar uno anterior. Solo un usuario con nivel `ADMIN` (incluido el administrador propio de la nube, id negativo) puede usar estas rutas; cualquier otro rol recibe `403 {"mensaje":"Acceso denegado"}`.
+
+| Método y ruta | Respuesta | Qué hace |
+|---|---|---|
+| `GET /api/activacion/token` | `200 {token, expiraEn, emitidoEn}` mientras el token esté pendiente y vigente; `404 {"mensaje":"No hay un token de arranque pendiente"}` si no hay ninguno | Muestra el token en claro leído del archivo 0600 (el proceso en memoria solo guarda su SHA-256), con `Cache-Control: no-store`. No consume ni rota el token. |
+| `POST /api/activacion/token` | `201 {token, expiraEn, emitidoEn}` con `Cache-Control: no-store` | Revoca el token anterior (borra archivo y sidecar) y emite uno nuevo con la duración vigente. Es la ruta de emisión: el secreto solo se entrega una vez al ADMIN; la respuesta de activación nunca lo lleva (L16). |
+| `DELETE /api/activacion/token` | `204` sin cuerpo; `404 {"mensaje":"No hay un token de arranque pendiente"}` si no hay ninguno | Revoca el token sin reemplazo: borra archivo y sidecar. |
+
+- **Auditoría (R9):** `POST` y `DELETE` registran `arranque.token-emitido` y `arranque.token-revocado` (canal `nube`, actor el ADMIN, con `detalle` sin el token ni su hash) en la misma transacción que el cambio de archivos. Un `GET` no audita.
+- **Token vencido:** la activación lo rechaza con el mismo `401 {"mensaje":"Token de arranque invalido"}` que un token inválido o consumido, sin consumir el archivo ni filtrar si existe o venció. `GET` responde `404` (no hay token pendiente vigente).
+- **Tras reiniciar:** `prepararConsola` sustituye el token y su sidecar por unos nuevos si no hay instalación activa (R1.4); si la instalación ya está activa, borra ambos (R1.5).
 
 ## 2. Comandos de emergencia
 
