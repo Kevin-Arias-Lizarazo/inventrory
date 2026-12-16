@@ -7,7 +7,7 @@ Abreviaturas de fuentes: ver `design.md` («Fuentes y abreviaturas»). El contra
 ### R0. Transporte nativo de credenciales
 
 1. **R0.1** El móvil MUST leer las cabeceras `Set-Cookie` de las respuestas de activación, login y refresh, y enviar él mismo `Cookie: dispositivo_token=…` en cada petición a la nube; `refresh_token` solo en rutas bajo `/api/auth` (`disp.js`; `ses.js`; Decisión del dueño (2026-12-09)).
-2. **R0.2** En las escrituras de sesión (`POST /api/auth/login`, `/refresh`, `/logout` y `/cambiar-clave`, que la app ofrece por D7), el móvil MUST enviar la cookie `csrf` y copiar su valor en la cabecera `X-CSRF-Token` (`csrf.js`; Decisión del dueño (2026-12-09)).
+2. **R0.2** ~~En las escrituras de sesión (`POST /api/auth/login`, `/refresh`, `/logout` y `/cambiar-clave`, que la app ofrece por D7), el móvil MUST enviar la cookie `csrf` y copiar su valor en la cabecera `X-CSRF-Token` (`csrf.js`; Decisión del dueño (2026-12-09)).~~ **AMENDED (L3, 2026-12-16; rigen las tablas de `CAV1` §5.2):** en `POST /api/auth/logout` y `POST /api/auth/cambiar-clave` (que la app ofrece por D7) el móvil MUST enviar la cookie `csrf` y copiar su valor en la cabecera `X-CSRF-Token`; `POST /api/auth/login` y `POST /api/auth/refresh` no llevan `X-CSRF-Token` (CSRF «No» en `CAV1` §5.2). Las escrituras de administración de `CAV1` §5.3 sí lo llevan (`specs/administracion` R1–R3).
 3. **R0.3** El móvil MUST NOT enviar cabecera `Origin`; así pasa el control de origen de la nube por diseño (`app.js`; Decisión del dueño (2026-12-09)).
 4. **R0.4** Como `HttpOnly` ya no protege los tokens, `dispositivo_token` y `refresh_token` MUST guardarse solo cifrados con una clave de Android Keystore y MUST NOT guardarse en preferencias planas, archivos ni registros (`design.md`, «Almacenamiento seguro»; `ACT` R12.2; Decisión del dueño (2026-12-09)).
 
@@ -54,7 +54,7 @@ Abreviaturas de fuentes: ver `design.md` («Fuentes y abreviaturas»). El contra
 
 ### R3. Login
 
-1. **R3.1** El login MUST enviar `POST /api/auth/login` `{username, password}` con `Cookie: dispositivo_token=…` y `X-CSRF-Token` (R0.1, R0.2; `CAV1` §5.2; `ACT` R10.1).
+1. **R3.1** ~~El login MUST enviar `POST /api/auth/login` `{username, password}` con `Cookie: dispositivo_token=…` y `X-CSRF-Token` (R0.1, R0.2; `CAV1` §5.2; `ACT` R10.1).~~ **AMENDED (L3, 2026-12-16; rige la tabla de `CAV1` §5.2):** el login MUST enviar `POST /api/auth/login` `{username, password}` con `Cookie: dispositivo_token=…`, sin `X-CSRF-Token` (R0.1, R0.2; `CAV1` §5.2; `ACT` R10.1).
 2. **R3.2** Ante 200 `SesionIniciada`, MUST conservar `accessToken` y `csrfToken` solo en memoria y el `refresh_token`, leído del `Set-Cookie`, en el almacén cifrado con Android Keystore (`CAV1` §2; R0.4; Decisión del dueño (2026-12-09)), y mostrar el `usuario.nivel` recibido.
 3. **R3.3** Ante 401 `Credenciales invalidas`, MUST mostrar un mensaje genérico sin indicar qué campo falló (`ACT` R10.4; `CAV1` §6).
 4. **R3.4** Ante 429, MUST mostrar la cuenta regresiva según `Retry-After` (bloqueo por dispositivo: 10 fallos → 10 min, `CAV1` §5.2).
@@ -86,7 +86,7 @@ Abreviaturas de fuentes: ver `design.md` («Fuentes y abreviaturas»). El contra
 
 1. **R4.1** Toda consulta MUST llevar `Authorization: Bearer <accessToken>` además de `Cookie: dispositivo_token=…` (R0.1); el token nunca va en la URL (`ACT` R6.7, R12.2).
 2. **R4.2** Ante 401 `No autorizado`, el móvil MUST hacer **un solo** `POST /api/auth/refresh` compartido por todas las peticiones en curso; si falla, pasar al login (`CAV1` §4).
-3. **R4.3** El refresco MUST enviar `Cookie` con `dispositivo_token`, `refresh_token` y `csrf`, y `X-CSRF-Token` (R0.1, R0.2). Tras un refresco correcto, MUST leer el nuevo `Set-Cookie`, reemplazar `accessToken`, `csrfToken` y `refresh_token` (este en el almacén cifrado con Android Keystore) por los nuevos y MUST NOT reutilizar el `refresh_token` anterior, porque la nube revoca la sesión ante reutilización (`ses.js`; `ACT` R10.5).
+3. **R4.3** ~~El refresco MUST enviar `Cookie` con `dispositivo_token`, `refresh_token` y `csrf`, y `X-CSRF-Token` (R0.1, R0.2).~~ **AMENDED (L3, 2026-12-16; rige la tabla de `CAV1` §5.2, nota «Refresco sin CSRF»):** el refresco MUST enviar `Cookie` con `dispositivo_token` y `refresh_token`, sin `X-CSRF-Token` (R0.1, R0.2). Tras un refresco correcto, MUST leer el nuevo `Set-Cookie`, reemplazar `accessToken`, `csrfToken` y `refresh_token` (este en el almacén cifrado con Android Keystore) por los nuevos y MUST NOT reutilizar el `refresh_token` anterior, porque la nube revoca la sesión ante reutilización (`ses.js`; `ACT` R10.5).
 4. **R4.4** Al alcanzar `sesionExpiraEn` (24 h como máximo desde el login), MUST pedir login de nuevo (`CAV1` §5.2).
 
 #### Escenario: acceso vencido

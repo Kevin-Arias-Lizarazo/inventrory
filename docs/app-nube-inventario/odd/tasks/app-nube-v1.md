@@ -30,3 +30,4 @@ App Android nativa (Kotlin, vistas clásicas, minSdk 31) que consulta la nube y 
 
 - L1 (2026-12-16) El dueño declara la app requisito de la versión y ubica en ella la interfaz de la nube; responde: admin = «Códigos y dispositivos» + «Token de arranque»; librerías = «Solo tests (recomendado)»; valores por defecto = «Sí, todos»; distribución = «APK firmada interna».
 - L2 (2026-12-16, mapa del explorador): la app es un esqueleto (sin gradlew ni tests); el host tiene JDK 17, Android SDK 34-36, emulador Pixel_8_Android_14 y Android Studio; la especificación actual dejaba el admin «en el cliente web» (proposal.md:22, reglas.md:29) y no diseña pantallas de admin ni de notificaciones: T0 lo enmienda.
+- L3 (2026-12-16, T2): deriva CSRF resuelta por contrato: login y refresh sin X-CSRF-Token; logout, cambiar-clave y escrituras de admin con doble envío.

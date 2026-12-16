@@ -10,7 +10,7 @@ Conocer la URL no alcanza. Cada petición pasa, en este orden, por:
 1. **Dispositivo activado.** El navegador lleva la cookie `dispositivo_token`.
 2. **Sesión de usuario.** Solo en las rutas de consulta y administración. El token de acceso va en `Authorization: Bearer`.
 3. **Rol.** Se requiere ADMIN, SUPERVISOR, USUARIO o LECTOR según la ruta. ROOT nunca entra a la nube.
-4. **CSRF.** Se exige en toda escritura de las rutas de dispositivo y de sesión. Va en la cabecera `X-CSRF-Token`.
+4. **CSRF.** Rige la tabla de cada ruta (§5): `login` y `refresh` no exigen `X-CSRF-Token`; `logout`, `cambiar-clave` y las escrituras de administración (§5.3) sí. Va en la cabecera `X-CSRF-Token`.
 
 La nube **no usa JWT**. Todos los tokens son valores opacos y aleatorios que la base guarda solo como SHA-256. Por eso revocar o purgar tiene efecto en la petición siguiente.
 
