@@ -47,9 +47,9 @@ La fuente única del cálculo son las tablas y sus columnas de configuración; l
 - `POST /api/simulador-costo/calcular` (calculadora de costo; LECTOR también puede usarla).
 - `POST /api/contratos/{id}/calcular-prestaciones`, `GET /api/contratos/{id}/prestaciones`, `POST /api/contratos/{id}/prestaciones`, `DELETE /api/contratos/{id}/prestaciones/{extraId}`.
 
-### A.7 Seguridad y verificación — A CONFIRMAR
+### A.7 Seguridad y verificación — VERIFICADO (código) 2026-12-16
 
-Catálogos y parámetros los edita ADMIN; LECTOR solo lee; USUARIO y SUPERVISOR gestionan contratos. Verificar con `pnpm test`, `pnpm typecheck` y `pnpm lint` que cambiar un parámetro no altera un snapshot previo, pero sí un recálculo.
+Catálogos y parámetros los edita ADMIN; LECTOR solo lee; USUARIO y SUPERVISOR gestionan contratos. Verificado con la suite HTTP [`api-inventario/api/test/a7-verificacion/`](../../api-inventario/api/test/a7-verificacion) (15/15, SQLite en memoria, sin Docker): formas documentadas de `/api/parametros-legales` e `/api/contratos` + prestaciones, e **invariante de snapshot** — tras crear un contrato (Salud 8,5 %) un `PUT` de `%salud` 8,5→10 deja el snapshot almacenado byte a byte y el recálculo produce Salud 10 % (13 000 000, anual 156 000 000, total empleador +1 950 000), persistiendo el recálculo; reglas de acceso verificadas por rol (401 sin token, LECTOR lee/no escribe, USUARIO/SUPERVISOR gestionan contratos pero no parámetros). Queda solo de navegador lo que no se automatiza aquí. Comandos: `pnpm test`, `tsc --noEmit`, `eslint` verdes.
 
 ## Fase A.5 — Listados estándar de la API — PRESENTE (cobertura verificada)
 
