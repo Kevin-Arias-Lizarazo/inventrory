@@ -22,7 +22,18 @@
 
 Contexto de desarrollo y pruebas: [`desarrollo-y-pruebas.md`](desarrollo-y-pruebas.md).
 
-- [ ] Prueba manual en navegador: iniciar sesión, crear un registro en otra pestaña y comprobar la actualización; repetir tras logout/login. **Pendiente de navegador**: la verificación del 2026-12-16 cubrió el contrato HTTP/SSE contra la API en vivo, no el comportamiento real de `EventSource` ni la actualización visible de la UI.
+- [x] 2026-12-16 — Suite Playwright en navegador real (`frontend/e2e/sse.spec.js`, `frontend/playwright.config.js`; única dependencia nueva `@playwright/test`, proyecto `chromium`). Un solo recorrido con dos contextos: A inicia sesión como ADMIN y abre `/compras/proveedores`; B, en otro contexto, inicia sesión y crea un proveedor desde la interfaz; A muestra el nombre nuevo en menos de 10 s sin recargar ni navegar (la marca en `window` sigue viva); B cierra sesión con el botón «Cerrar sesión» y A sigue operando: crea otro proveedor y lo ve en la lista. No cubre el reinicio del servidor.
+
+  Comando, desde `frontend/`, con la API de desarrollo levantada en `127.0.0.1:8080` (`docker compose -f api/docker-compose.dev.yml up --build -d` en `api-inventario`):
+
+  ```bash
+  npx playwright install chromium   # una sola vez, caché del sistema operativo
+  npx playwright test
+  ```
+
+  Requisitos: instalación de la API completada con la clave de `admin` en `AdminSseE2e2026!` (o en `E2E_ADMIN_PASSWORD`) y una base con menos de 30 proveedores, porque la lista pagina de 30 en 30; el volumen de desarrollo se borra con `docker compose -f api/docker-compose.dev.yml down --volumes`. El servidor de Vite lo arranca la propia configuración (`npm run dev`), que usa tal cual el proxy de `vite.config.js`.
+
+  La suite comprueba la actualización visible; sorpresas solo visuales (estilos, parpadeos, maquetación) siguen mereciendo una mirada humana.
 - [x] 2026-12-16 — Sin cookie o con `sse_token` inválido/revocado, `GET /api/cambios/suscripcion` responde `401 {"mensaje":"No autorizado"}` (script Node temporal contra `http://127.0.0.1:8080`, API levantada con `docker compose -f api/docker-compose.dev.yml up`).
 - [x] 2026-12-16 — Dos sesiones ADMIN reciben `sse_token` distintos; el stream autenticado responde `200`, `Content-Type: text/event-stream`, `Cache-Control: no-cache, no-transform`, `X-Accel-Buffering: no` y emite `{"recurso":"conexion"}` (script Node).
 - [x] 2026-12-16 — Un `POST /api/proveedores` desde otra sesión emite `{"recurso":"proveedores"}` en el stream abierto (script Node).
