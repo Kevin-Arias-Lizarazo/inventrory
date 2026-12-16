@@ -17,9 +17,10 @@ Los cuatro reportes PDF (`inventario`, `valor del inventario`, `alertas de repos
 
 - [x] T1 parent-worker `inventario-front-end-web` (rama `feat/portal-nube`): dependencia + motor `reportes/pdf.js` (4 generadores, cabecera con `X-Replica-Fecha`, tablas y paginación del PDF) + pruebas node --test del motor — commit 8f67eb7 (con T2)
 - [x] T2 parent-worker (depende T1, mismo worker): `Reportes.jsx` modo doble (local: PDF; nube: JSON→render + ascenso a la nube), ajustes de secciones/rutas — commit 8f67eb7
-- [ ] T3 parent: suite frontend + verificación (contenedores abajo al final); push de la rama con PR
+- [x] T3 parent: suite frontend + verificación (contenedores abajo al final); push de la rama con PR — push c429566..8f67eb7; PR #1 del cliente actualizado con el cuerpo de reportes (un PR por rama)
 
 ## Log
 
 - L1 (2026-12-15) El dueño aprueba continuar con los reportes tras el merge de los PRs. Contrato base ya registrado (§5.5).
 - L2 (2026-12-15, T1/T2 commit 8f67eb7): pdfmake ^0.2.23 (única dependencia nueva; npm audit: 2 avisos preexistentes de react-router 7.18.2, cadena de pdfmake limpia); motor `src/reportes/pdf.js` puro (inventario, valor, alertasReposicion, facturas; cabecera con fecha de datos de `X-Replica-Fecha`/`X-Replica-FechaDelDato`, centavos enteros, headerRows repetidos), helpers de nube en api.js (`getConFrescura`, `leerNube*Paginado`, `leerNubeCompras`, `leerNubeAlertasReposicion`, `leerNubePaginadoCompleto` con tope de 100 páginas y mensaje en español, `descargarBlob`), `Reportes.jsx` modo doble con pdfmake lazy (chunk 1,3 MB + vfs_fonts 855 KB separados del bundle). RED 22/34+6 fallos → GREEN 48/48; lint 0; build OK. Riesgos registrados: (1) docs de reglas.md/pantallas-admin.md aún dicen "solo PDF local" (fuera de superficie, deuda del parent); (2) valoración = existencias × costo directo (escala del JSON real de la nube, revisar solo si cambia a milésimas); (3) npm normalizó campos libc del lockfile; (4) el modo nube pide smoke test manual en navegador (parent).
+- L3 (2026-12-15, T3 parent): push `c429566..8f67eb7`; el PR #1 del cliente quedó actualizado con el cuerpo extendido (portal + reportes) porque GitHub no permite dos PRs de la misma rama. Deuda documental pendiente para el próximo cambio de la rama: reglas.md fila /nube + grupo Nube + reportes nube en pantallas-admin.md.
