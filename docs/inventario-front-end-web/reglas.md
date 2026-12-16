@@ -151,4 +151,7 @@ Esta carpeta del paraguas es la documentación del cliente. El `README.md` del r
 
 | Skill | Cuándo | Ruta |
 | --- | --- | --- |
+| `cliente-react-por-capas` | Nueva pantalla, componente, hook, ruta, menú o `api.js` | [`../../inventario-front-end-web/.claude/skills/cliente-react-por-capas/SKILL.md`](../../inventario-front-end-web/.claude/skills/cliente-react-por-capas/SKILL.md) |
+| `entorno-pruebas-cliente` | `npm test`, Oxlint, `npm run build` y `preview` | [`../../inventario-front-end-web/.claude/skills/entorno-pruebas-cliente/SKILL.md`](../../inventario-front-end-web/.claude/skills/entorno-pruebas-cliente/SKILL.md) |
+| `publicacion-estatica-spa` | Publicar `dist`: fallback a `index.html`, proxy `/api` y `/archivos`, CSP | [`../../inventario-front-end-web/.claude/skills/publicacion-estatica-spa/SKILL.md`](../../inventario-front-end-web/.claude/skills/publicacion-estatica-spa/SKILL.md) |
 | `iterar-seguridad-usabilidad` | Iterar mejoras de seguridad y usabilidad del cliente React/Vite | [`../../inventario-front-end-web/.claude/skills/iterar-seguridad-usabilidad/SKILL.md`](../../inventario-front-end-web/.claude/skills/iterar-seguridad-usabilidad/SKILL.md) |

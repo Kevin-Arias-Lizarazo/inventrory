@@ -19,9 +19,9 @@ Las brechas marcadas como «a confirmar» pasan a tener evidencia en código, pr
 
 | Repositorio | Papel | Dolores/brechas principales | Estado de documentación |
 | --- | --- | --- | --- |
-| Paraguas | Índice, contratos compartidos y archivo histórico. | Gitlinks sin `.gitmodules`; clon reciente no trae el código hijo; compose y scripts raíz son históricos; roadmap mezcla intención de producto con estados antiguos. | [README.md](README.md), [AGENTS.md](AGENTS.md), [PANORAMA.md](PANORAMA.md), [ROADMAP.md](ROADMAP.md) e índices de [docs/](docs/README.md), [reportes/](reportes/README.md) y [scripts/](scripts/README.md) vigentes; se mantienen sin edición en esta pasada. |
-| API | Dueña de `/api`, `/archivos`, base, seguridad, auditoría y respaldos. | Cobertura total de `/paginado` y verificación A.7 «a confirmar»; formato de siembra Fase B abierto; agregación final del costo de proyecto «a confirmar»; guía de pruebas en curso; suites que importan el cliente quedan fuera del flujo API-only. | autoridad en [CLAUDE.md](api-inventario/CLAUDE.md) y [AGENTS.md](api-inventario/AGENTS.md); estado en [ROADMAP.md](api-inventario/ROADMAP.md); implementación en [GUIA-PORT.md](api-inventario/api/GUIA-PORT.md); operación en [DESPLIEGUE.md](api-inventario/api/DESPLIEGUE.md). |
-| Cliente | SPA React + Vite; consume contratos de la API. | `Contratos.jsx`, detalle de proyecto con costo, modales a páginas y despliegue estático «a confirmar»; verificación manual de SSE en navegador pendiente; `package.json` no fija `engines` aunque la documentación pide Node 22. | ruta rápida y contratos en [README.md](inventario-front-end-web/README.md) y [AGENTS.md](inventario-front-end-web/AGENTS.md); estado en [ROADMAP.md](inventario-front-end-web/ROADMAP.md); detalle operativo en [docs/](inventario-front-end-web/docs/despliegue-estatico.md). |
+| Paraguas | Índice, contratos compartidos y archivo histórico. | Gitlinks sin `.gitmodules`; clon reciente no trae el código hijo; compose y scripts raíz son históricos; roadmap mezcla intención de producto con estados antiguos. | [README.md](README.md), [AGENTS.md](AGENTS.md), [PANORAMA.md](PANORAMA.md), [ROADMAP.md](ROADMAP.md) e índices por proyecto de [docs/](docs/) vigentes (el índice raíz es el `README.md` de esta lista); los directorios `reportes/` y `scripts/` de la raíz están retirados y solo quedan en el historial de git. Se mantienen sin edición en esta pasada. |
+| API | Dueña de `/api`, `/archivos`, base, seguridad, auditoría y respaldos. | Cobertura total de `/paginado` y verificación A.7 «a confirmar»; formato de siembra Fase B abierto; agregación final del costo de proyecto «a confirmar»; guía de pruebas en curso; suites que importan el cliente quedan fuera del flujo API-only. | autoridad en [reglas.md](docs/api-inventario/reglas.md) (sustituye al retirado `CLAUDE.md` del hijo) y [AGENTS.md](api-inventario/AGENTS.md); estado en [ROADMAP.md](docs/api-inventario/ROADMAP.md); implementación en [docs/api-inventario/README.md](docs/api-inventario/README.md) y la skill `modulo-api-drizzle` (el antiguo `GUIA-PORT.md` quedó retirado); operación en [DESPLIEGUE.md](docs/api-inventario/DESPLIEGUE.md). |
+| Cliente | SPA React + Vite; consume contratos de la API. | `Contratos.jsx`, detalle de proyecto con costo, modales a páginas y despliegue estático «a confirmar»; verificación manual de SSE en navegador pendiente; `package.json` no fija `engines` aunque la documentación pide Node 22. | ruta rápida y contratos en [README.md](inventario-front-end-web/README.md) y [AGENTS.md](inventario-front-end-web/AGENTS.md); estado en [ROADMAP.md](docs/inventario-front-end-web/ROADMAP.md); detalle operativo en [despliegue-estatico.md](docs/inventario-front-end-web/despliegue-estatico.md). |
 
 Lectura de la tabla:
 
@@ -159,6 +159,12 @@ Lista de verificación antes de registrar una skill:
 - Mantener `restart: "no"` y sin registro de arranque automático.
 - Dependencia: requiere la oleada 1; sin fuentes estables, las skills repetirían contradicciones.
 
+Avance registrado (2026-12-15) — creación y registro completos:
+
+- API (`api-inventario`, rama `feat/sincronizacion-nube-v1`): `contrato-api-y-paginacion`, `modulo-api-drizzle` y `entorno-pruebas-api` en el commit `ba8315a`; `despliegue-onpremise-api` y `backup-restauracion-api` en el commit `676b9e0`; `iterar-seguridad-usabilidad` ya existía en el repositorio y queda registrada en esta pasada.
+- Cliente (`inventario-front-end-web`, rama `feat/portal-nube`): `cliente-react-por-capas`, `entorno-pruebas-cliente` y `publicacion-estatica-spa` en el commit `0f96271`; `iterar-seguridad-usabilidad` ya existía en el repositorio y queda registrada en esta pasada.
+- Registro: cada `SKILL.md` figura con scope `project` en el `.atl/skill-registry.md` de su repositorio (regenerado con `gentle-ai skill-registry refresh --force`), en la tabla «Skills del proyecto» de su `AGENTS.md` y en la de `docs/<proyecto>/reglas.md`.
+
 ### Oleada 3 — P2, endurecimiento (L)
 
 - Activar CI para `pnpm test`, `typecheck`, `lint` y el compose de pruebas de la API.
@@ -172,7 +178,7 @@ Lista de verificación antes de registrar una skill:
 ## Decisiones pendientes del dueño
 
 - Mantener los gitlinks actuales o migrar a submódulos reales con `.gitmodules`.
-- Generar las skills físicamente ahora o conservar este documento solo como plan.
+- Generar las skills físicamente ahora o conservar este documento solo como plan. (Resuelto por evidencia: las ocho skills están creadas y registradas; ver avance de la oleada 2.)
 - Conservar los scripts heredados con aviso, archivarlos o eliminarlos.
 - Fijar Node 22 en el frontend con `engines`/`.nvmrc` o dejar solo la documentación.
 
@@ -185,5 +191,5 @@ Lista de verificación antes de registrar una skill:
 - [ ] API, solo con autorización para ejecutar: `cd api-inventario/api && pnpm test && pnpm typecheck && pnpm lint`.
 - [ ] API, entorno efímero: `docker compose -f api-inventario/api/docker-compose.test.yml up --build --abort-on-container-exit --exit-code-from pruebas`, sin publicar puerto en el host.
 - [ ] Cliente: `cd inventario-front-end-web/frontend && npm run lint && npm test && npm run build`.
-- [ ] Skills: cada `SKILL.md` creado está en `AGENTS.md` y en `.atl/skill-registry.md` del repo correspondiente, sin duplicar las skills reutilizables listadas.
+- [x] Skills: cada `SKILL.md` creado está en `AGENTS.md` y en `.atl/skill-registry.md` del repo correspondiente, sin duplicar las skills reutilizables listadas. Verificado el 2026-12-15: seis skills en la API (commits `ba8315a` y `676b9e0`) y cuatro en el cliente (`0f96271`), todas con fila `project` en el registro y tabla «Skills del proyecto» en `AGENTS.md` y en `docs/<proyecto>/reglas.md`.
 - [ ] Estado: ningún ítem «a confirmar» cambia de estado sin evidencia en código, prueba o decisión registrada.

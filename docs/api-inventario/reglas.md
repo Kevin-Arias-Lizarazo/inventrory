@@ -10,6 +10,11 @@ El repositorio [`api-inventario`](../../api-inventario/) contiene **solo la API 
 
 | Skill | Cuándo | Ruta |
 | --- | --- | --- |
+| `contrato-api-y-paginacion` | Nuevo listado, `/paginado`, filtros u orden: contrato de listado paginado y su prueba | [`api-inventario/.claude/skills/contrato-api-y-paginacion/SKILL.md`](../../api-inventario/.claude/skills/contrato-api-y-paginacion/SKILL.md) |
+| `modulo-api-drizzle` | Nuevo módulo, Drizzle, migración o puerto: capas hexagonales y cableado | [`api-inventario/.claude/skills/modulo-api-drizzle/SKILL.md`](../../api-inventario/.claude/skills/modulo-api-drizzle/SKILL.md) |
+| `entorno-pruebas-api` | `pnpm test`, typecheck, lint, compose de pruebas y suites HTTP | [`api-inventario/.claude/skills/entorno-pruebas-api/SKILL.md`](../../api-inventario/.claude/skills/entorno-pruebas-api/SKILL.md) |
+| `despliegue-onpremise-api` | Desplegar: on-premise, proxy inverso, TLS, `TRUST_PROXY`, `CORS_ORIGENES`, `SPA_DIR` | [`api-inventario/.claude/skills/despliegue-onpremise-api/SKILL.md`](../../api-inventario/.claude/skills/despliegue-onpremise-api/SKILL.md) |
+| `backup-restauracion-api` | Backup, restauración manual, C03 y uploads | [`api-inventario/.claude/skills/backup-restauracion-api/SKILL.md`](../../api-inventario/.claude/skills/backup-restauracion-api/SKILL.md) |
 | `iterar-seguridad-usabilidad` | Iterar mejoras de seguridad y usabilidad válidas para despliegue en servidor y on-premise (1 cliente + 1 servidor) | [`api-inventario/.claude/skills/iterar-seguridad-usabilidad/SKILL.md`](../../api-inventario/.claude/skills/iterar-seguridad-usabilidad/SKILL.md) |
 
 ## 0. Modo de trabajo (obligatorio)
