@@ -75,15 +75,15 @@ Crear un archivo de datos base (SQL, JSON o script idempotente) que inicialice e
 - Totales del detalle — **PRESENTE** (`detalle-proyecto/dominio.js`, `totalizar`): `materialesCentavos` (materiales y consumibles asignados), `manoDeObraCentavos`, `otrosGastosCentavos` y `totalCentavos`.
 - Mano de obra — **PARCIAL**: hoy se estima como salario del contrato activo ÷ 30 × días con minuta; no incluye prestaciones y se recalcula en cada consulta. La alternativa de costo mensual ingresado a mano está como borrador de issue en el repositorio paraguas ([`docs/issues-pendientes.md`](../issues-pendientes.md), punto 3); **decisión del dueño pendiente**.
 
-## Sincronización con `nube-inventario` — EMISOR IMPLEMENTADO EN RAMA `feat/sincronizacion-nube-v1` (PR #2 abierto)
+## Sincronización con `nube-inventario` — EMISOR INTEGRADO EN `main` (2026-12-16, merge `a455481`)
 
-El emisor que alimenta la réplica de solo lectura `nube-inventario` (change `nube-v1` de ese repositorio) está implementado en la rama `feat/sincronizacion-nube-v1` de `api-inventario` (PR #2 abierto); **no está en `main`**, así que no se marca como completado hasta que la rama se integre. Especificación: [`sincronizacion-nube.md`](sincronizacion-nube.md); formato en el cable: [`protocolo-sincronizacion.md`](../contratos/protocolo-sincronizacion.md), que manda ante cualquier diferencia; bitácora y spec: [`odd/tasks/api-sincronizacion-nube.md`](../../odd/tasks/api-sincronizacion-nube.md) L1-L11.
+El emisor que alimenta la réplica de solo lectura `nube-inventario` (change `nube-v1` de ese repositorio) está integrado en `main` de `api-inventario` (2026-12-16, merge `a455481`). Especificación: [`sincronizacion-nube.md`](sincronizacion-nube.md); formato en el cable: [`protocolo-sincronizacion.md`](../contratos/protocolo-sincronizacion.md), que manda ante cualquier diferencia; bitácora y spec: [`odd/tasks/api-sincronizacion-nube.md`](../../odd/tasks/api-sincronizacion-nube.md) L1-L11.
 
-Evidencia verificada en la rama:
+Evidencia verificada:
 
 - Módulo [`api/src/modulos/sincronizacion-nube/`](../../api-inventario/api/src/modulos/sincronizacion-nube/): 20 archivos (16 en la raíz del módulo y 4 en `nucleo/`).
 - Cableado en [`api/src/main.js`](../../api-inventario/api/src/main.js) líneas 104-114 (importaciones del módulo) y composición con `NUBE_URL` y `NUBE_SYNC_HABILITADA` (default `false`).
-- Commits de la rama: `1f85698` (T1), `39b8d11` (T2), `7539de3` (T3), `bf6f9f5` (T4), `6a5c676` (T5), `b04ed5c` (T6), `8c2eb15` y `c1bc4d3` (correcciones), `824eea6` (migraciones de cola y estado bajo `drizzle/`), `7459c16` (`scripts/test-auth.mjs`), `33eb0e8` y `59ce537` (configuración de la URL de la nube y carga inicial desde `seq` 1).
+- Commits del emisor: `1f85698` (T1), `39b8d11` (T2), `7539de3` (T3), `bf6f9f5` (T4), `6a5c676` (T5), `b04ed5c` (T6), `8c2eb15` y `c1bc4d3` (correcciones), `824eea6` (migraciones de cola y estado bajo `drizzle/`), `7459c16` (`scripts/test-auth.mjs`), `33eb0e8` y `59ce537` (configuración de la URL de la nube y carga inicial desde `seq` 1).
 - Suites registradas en [`odd/tasks/portal-conectar-nube.md`](../../odd/tasks/portal-conectar-nube.md) L6 y [`odd/tasks/api-sincronizacion-nube.md`](../../odd/tasks/api-sincronizacion-nube.md) L9-L11: `node --test` 460/460; contrato HTTP `test-auth.mjs` 25/0 y `test-api.mjs` 316/0; SSE OK.
 
 Alcance implementado (detalle y fuentes en la especificación):
@@ -95,7 +95,7 @@ Alcance implementado (detalle y fuentes en la especificación):
 - Configuración de la URL de la nube desde la API (`GET|PUT /api/sincronizacion/configuracion`) y carga inicial desde `seq` 1 tras la activación (commits `33eb0e8` y `59ce537`).
 - Vista local de lo que falta por subir (`GET /api/sincronizacion/pendientes`, ADMIN y SUPERVISOR). El acceso de usuarios a la nube con contraseña temporal y la importación de la exportación de la nube siguen sin contrato definido.
 
-Pendientes de la rama: la integración a `main` la decide el dueño (PR #2 abierto); los vectores de la cadena ya están congelados en `nube-inventario` (commit `9c63df9`, tarea 2.8) y `P1` quedó aprobado el 2026-12-15; siguen abiertos los puntos de la sección 6 de la especificación (entre ellos N16, proveedor SMTP, y N17, cartel de soporte). Cualquier endpoint nuevo se agrega sin modificar los existentes.
+Pendientes: los vectores de la cadena ya están congelados en `nube-inventario` (commit `9c63df9`, tarea 2.8) y `P1` quedó aprobado el 2026-12-15; siguen abiertos los puntos de la sección 6 de la especificación (entre ellos N16, proveedor SMTP, y N17, cartel de soporte). Cualquier endpoint nuevo se agrega sin modificar los existentes.
 
 ## Decisiones pendientes del dueño
 

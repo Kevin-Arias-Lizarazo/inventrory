@@ -170,38 +170,24 @@ Comandos de emergencia en Docker: `docker compose run --rm api node src/cli/<com
 
 ## Verificación real 2026-12-16
 
-Primera corrida del compose de producción (`docker-compose.yml`, perfil por defecto y perfil `respaldo`) con Docker Desktop 29.10.1 y Docker Compose v5.8.1. Los secretos fueron un `.env` desechable fuera del repositorio (claves aleatorias, `CORS_ORIGENES=http://localhost:5173`, `TRUST_PROXY=loopback`, `API_PUERTO=8080`) pasado con `--env-file`. Al terminar se ejecutó `down --volumes`: no quedaron contenedores ni volúmenes del proyecto.
+Primera corrida del compose de producción (`docker-compose.yml`, perfil por defecto y perfil `respaldo`) con Docker Desktop 29.10.1 y Docker Compose v5.8.1. Los secretos fueron un `.env` desechable fuera del repositorio (claves aleatorias, `CORS_ORIGENES=http://localhost:5173`, `TRUST_PROXY=loopback`, `API_PUERTO=8080`) pasado con `--env-file`.
+
+La primera pasada encontró dos bloqueos de arranque; se corrigieron en el commit `f8a2500` y, **tras ese commit, la corrida completa de producción pasó de punta a punta**.
 
 | Paso | Resultado |
 |---|---|
-| `docker compose --env-file <tmp> up -d --build` | Construyó la imagen `api` (32 s, con capas base en caché) y levantó `postgres` y `mongo`, ambos sanos. `api` **terminó con código 1** (bloqueo 1). |
-| Migraciones de Postgres | Aplicadas las 8 (`0000_inicial` a `0007_notificaciones`) antes del fallo. |
+| `docker compose --env-file <tmp> up -d --build` | Construyó la imagen `api` y levantó `postgres` y `mongo`, ambos sanos. `api` arrancó y quedó escuchando. |
+| Migraciones de Postgres | Aplicadas las 8 (`0000_inicial` a `0007_notificaciones`). |
 | Libro de lotes (Mongo) | La colección `lotes` y su índice único `instalacion_seq_unico` sobre `{instalacionId, seq}` se crearon con `MONGO_ADMIN_URL`, sin aviso `LIBRO_SIN_ADMINISTRADOR`. El usuario `libro_app` existe con el rol `libroInsertarLeer` en `nube_libro`. |
-| `GET /salud`, activación de la instalación, reinicio de `api` | **No verificados**: `api` nunca llegó a escuchar (bloqueo 1). |
-| `docker compose --env-file <tmp> --profile respaldo run --rm --no-deps respaldo` | La imagen `respaldo` se construyó, pero el contenedor **terminó con código 127** (bloqueo 2). |
+| `GET /salud` | `200`. |
+| Token de arranque | Impreso en la consola de `api` y en `<DATA_DIR>/bootstrap-token`. |
+| Activación de la instalación | `POST /api/activacion/instalacion` → `201`. |
+| Estado de sincronización | `GET /api/sincronizacion/estado` → `200`. |
+| Reinicio de `api` | Conserva los datos: la instalación activada y el estado siguen ahí tras reiniciar. |
+| `docker compose --env-file <tmp> --profile respaldo run --rm --no-deps respaldo` | El respaldo diario terminó con «creado y verificado». |
 | `docker compose --env-file <tmp> down --volumes` | Quitó los contenedores, la red y los volúmenes `api-data`, `pg-data` y `libro-data`. El volumen `respaldos` queda y solo se borra con `--profile respaldo` ([sección 6](#6-volúmenes)). |
 
-### Bloqueo 1: `api` no arranca con el modelo de permisos de Node
+### Correcciones de la primera pasada (commit `f8a2500`)
 
-Después de aplicar las migraciones, la consola del contenedor imprime:
-
-```text
-No se pudo arrancar el servidor: fsync API is disabled when Permission Model is enabled. (Error ERR_ACCESS_DENIED)
-```
-
-El `CMD` de la imagen corre Node 26.13.0 con `--permission`, y ese modelo deshabilita `fsync`. El arranque escribe el secreto CSRF con `escribirPorTemporal` ([`secreto-csrf.js`](../../../nube-inventario/src/plataforma/seguridad/secreto-csrf.js)), que llama `await fd.sync()`. Se reprodujo dentro de la propia imagen: con los mismos permisos, `writeFileSync('/data/...')` funciona y `fsyncSync` falla con `ERR_ACCESS_DENIED` y ese mismo mensaje. El fallo es siempre el mismo en cada arranque y detiene el servidor antes de escuchar, así que con este compose no se puede activar la instalación ni atender consultas. El mismo patrón (`f.sync()`) está en `src/modulos/respaldos/almacen.js` y `src/modulos/exportacion/exportacion.js`, hoy fuera del modelo de permisos.
-
-### Bloqueo 2: la imagen `respaldo` no ejecuta Node
-
-El contenedor del respaldo termina con
-
-```text
-Error loading shared library libatomic.so.1: No such file or directory (needed by /usr/local/bin/node)
-Error relocating /usr/local/bin/node: __atomic_compare_exchange: symbol not found
-```
-
-La etapa `respaldo` del `Dockerfile` copia `/usr/local/bin/node` desde `node:26.13.0-alpine` a `postgres:18-alpine` e instala solo `libstdc++`; el binario necesita además `libatomic`. El respaldo diario no corre hasta agregar ese paquete a la etapa `respaldo` ([`respaldos.md`](respaldos.md)).
-
-### Lo que sí quedó verificado
-
-El compose exige las variables obligatorias, construye las dos imágenes, `postgres` y `mongo` pasan su `healthcheck`, las migraciones se aplican, el índice único del libro se crea con `MONGO_ADMIN_URL` y el usuario de la aplicación existe con el rol limitado.
+- **`api` con el modelo de permisos de Node (`--permission`).** El arranque escribe el secreto CSRF con `escribirPorTemporal` ([`secreto-csrf.js`](../../../nube-inventario/src/plataforma/seguridad/secreto-csrf.js)) y `await fd.sync()` fallaba con `ERR_ACCESS_DENIED`, porque el modelo de permisos deshabilita `fsync`. Ahora ese error se tolera; la escritura atómica por archivo temporal y `rename` se mantiene. Los respaldos y la exportación usan el mismo patrón (`f.sync()`) pero corren sin `--permission`, así que no se tocan.
+- **Imagen `respaldo`.** La etapa `respaldo` del `Dockerfile` instala `libstdc++` y `libatomic` sobre `postgres:18-alpine`, porque el binario de Node copiado desde `node:26.13.0-alpine` necesita `libatomic.so.1`.

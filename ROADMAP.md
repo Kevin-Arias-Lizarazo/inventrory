@@ -9,7 +9,7 @@ Fases aprobadas y pendientes del producto. La implementación se hace en los rep
 | B — Archivo base de siembra | Pendiente; formato y seeds definitivos: a confirmar. | No aplica todavía. |
 | C — Detalle de proyecto con costo | `detalle-proyecto` devuelve totales (materiales y consumibles, mano de obra y otros gastos); la mano de obra es una estimación por salario y días con minuta, sin prestaciones. | Pantalla de detalle con costo: a confirmar. |
 | D — Modales a páginas | No aplica. | A confirmar (opcional). |
-| E — Réplica en la nube y app móvil | Emisor de sincronización implementado en la rama `feat/sincronizacion-nube-v1` (PR #2 abierto, no integrado a `main`); evidencia en [`docs/api-inventario/sincronizacion-nube.md`](docs/api-inventario/sincronizacion-nube.md). | No aplica (la app móvil es un repositorio aparte). |
+| E — Réplica en la nube y app móvil | Emisor de sincronización integrado en `main` (2026-12-16, merge `a455481`); evidencia en [`docs/api-inventario/sincronizacion-nube.md`](docs/api-inventario/sincronizacion-nube.md). | No aplica (la app móvil es un repositorio aparte). |
 
 > Los estados de esta tabla son de alto nivel y no sustituyen la verificación en el código de cada repositorio.
 
@@ -138,12 +138,12 @@ Objetivo: consultar todo el inventario de forma remota sin poder modificarlo, co
 
 | Pieza | Repositorio | Estado | Documento |
 | --- | --- | --- | --- |
-| Réplica en la nube (`nube-v1`) | `nube-inventario/` | Implementada y probada; los tramos se entregaron como PRs (el último, PR #4). El trabajo más reciente vive en la rama `feat/token-arranque-duracion` (PR #5): token de arranque con validez ≥ 365 días y rutas ADMIN para verlo, rotarlo y revocarlo. | [`docs/nube-inventario/`](docs/nube-inventario/) |
+| Réplica en la nube (`nube-v1`) | `nube-inventario/` | Implementada y probada; los tramos se entregaron como PRs (el último, PR #4) y todos están integrados en `main`. El PR #5 quedó integrado en `main` (2026-12-16, merge `3da9e3d`): token de arranque con validez ≥ 365 días y rutas ADMIN para verlo, rotarlo y revocarlo. | [`docs/nube-inventario/`](docs/nube-inventario/) |
 | Contrato de sincronización | `nube-inventario/` | Vigente del lado de la nube; `P1` (`cambios[]`) aprobado el 2026-12-15; quedan abiertos los demás puntos de la sección 6. | [`docs/contratos/`](docs/contratos/) |
-| Emisor de sincronización | `api-inventario/` | Implementado en la rama `feat/sincronizacion-nube-v1` (PR #2 abierto, sin integrar a `main`): módulo de 20 archivos y cableado en `main.js`; vectores congelados en `nube-inventario` (commit `9c63df9`, tarea 2.8); suites 460/460, contrato 25/0 y 316/0, SSE OK ([evidencia](docs/api-inventario/sincronizacion-nube.md)). | [`docs/api-inventario/`](docs/api-inventario/) |
+| Emisor de sincronización | `api-inventario/` | Integrado en `main` (2026-12-16, merge `a455481`): módulo de 20 archivos y cableado en `main.js`; vectores congelados en `nube-inventario` (commit `9c63df9`, tarea 2.8); suites 460/460, contrato 25/0 y 316/0, SSE OK ([evidencia](docs/api-inventario/sincronizacion-nube.md)). | [`docs/api-inventario/`](docs/api-inventario/) |
 | App Android de solo lectura (`movil-v1`) | `app-nube-inventario/` | Especificación y diseño aprobados (2026-12-10); plan por tramos sin iniciar. | [`docs/app-nube-inventario/`](docs/app-nube-inventario/) |
 
-Decisiones del dueño pendientes: la integración de las ramas abiertas (nube `feat/token-arranque-duracion`, PR #5; emisor `feat/sincronizacion-nube-v1`, PR #2), los límites definitivos de sincronización, dónde se guardan y cifran los respaldos fuera del equipo, hosting e interfaz web de consulta. Los 4 reportes PDF de la nube se generarán en el cliente web desde rutas JSON.
+Integraciones cerradas el 2026-12-16: nube `feat/token-arranque-duracion` (PR #5, merge `3da9e3d`), emisor `feat/sincronizacion-nube-v1` (PR #2, merge `a455481`) y cliente `feat/portal-nube` (PR #1, merge `89cea94`, portal «Conectar con la nube» y reportes PDF en el cliente). Decisiones del dueño pendientes: los límites definitivos de sincronización, dónde se guardan y cifran los respaldos fuera del equipo, hosting e interfaz web de consulta.
 
 ---
 
