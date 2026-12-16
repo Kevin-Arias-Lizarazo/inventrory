@@ -82,6 +82,38 @@ server {
 }
 ```
 
+## Cliente web dentro de la API (mismo origen)
+
+La API sirve el cliente React compilado desde `/app/public` (`SPA_DIR=/app/public`), en el mismo origen que `/api`, sin CORS. El cliente vive en el repositorio hermano `inventario-front-end-web`:
+
+```sh
+cd inventario-front-end-web/frontend
+npm ci
+npm run build   # genera frontend/dist
+```
+
+`api/docker-compose.prod.yml` monta la carpeta compilada en solo lectura:
+
+```yaml
+- ${CLIENTE_WEB_DIR:-../../inventario-front-end-web/frontend/dist}:/app/public:ro
+```
+
+- `CLIENTE_WEB_DIR` es la ruta en el host de la carpeta compilada (`frontend/dist`); se puede fijar en el archivo de entorno de la API si el cliente está en otra ubicación. Sin la variable, el valor por defecto es relativo a `api/`.
+- El contenedor sigue con `read_only: true`: `/app/public` es un montaje de solo lectura y `--allow-fs-read=/app` ya cubre esa ruta. En Linux, la carpeta debe ser legible por el uid 1000 (`node`).
+- Si la carpeta no contiene `index.html`, la API arranca igual y registra una sola vez: `Cliente web no montado: falta /app/public/index.html. La API continúa funcionando sin la interfaz web.`
+- `CORS_ORIGENES` debe quedar vacío cuando el cliente se sirve desde esta API.
+
+Verificación (comprobada el 2026-12-16):
+
+```sh
+docker compose -f api/docker-compose.prod.yml up -d --build
+curl -i http://127.0.0.1:8080/                        # 200 text/html, Cache-Control: no-cache
+curl -i http://127.0.0.1:8080/compras/proveedores     # 200 index.html (ruta del cliente)
+curl -i http://127.0.0.1:8080/api/instalacion/estado  # 200 application/json
+curl -i http://127.0.0.1:8080/assets/<archivo>.js     # 200, immutable, content-type javascript
+docker compose -f api/docker-compose.prod.yml down --volumes
+```
+
 ## Instalación
 
 - `POST /api/instalacion/completar` es público (lo protege el token de `/data/install-token`). Una vez
