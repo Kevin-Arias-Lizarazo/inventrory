@@ -51,7 +51,7 @@ La fuente única del cálculo son las tablas y sus columnas de configuración; l
 
 Catálogos y parámetros los edita ADMIN; LECTOR solo lee; USUARIO y SUPERVISOR gestionan contratos. Verificar con `pnpm test`, `pnpm typecheck` y `pnpm lint` que cambiar un parámetro no altera un snapshot previo, pero sí un recálculo.
 
-## Fase A.5 — Listados estándar de la API — PRESENTE (cobertura a confirmar)
+## Fase A.5 — Listados estándar de la API — PRESENTE (cobertura verificada)
 
 Contrato uniforme para recursos con tabla, incluidos historiales (movimientos, devoluciones, asignaciones, minutas, entregas, auditoría):
 
@@ -60,7 +60,7 @@ Contrato uniforme para recursos con tabla, incluidos historiales (movimientos, d
 - Respuesta `{contenido,pagina,tamano,total,totalPaginas}`, `tamano` máx 100. Parámetros opcionales y aditivos.
 - Filtros y orden en SQL (Drizzle), nunca en memoria. Filtro desconocido u orden no permitido → 400.
 - Caso explícito: buscar minutas de un empleado por rango de fechas (por ejemplo, 10 días de inasistencia) y localizar a quién corresponde por nombre o id.
-- Pendiente a confirmar: cobertura total de `/paginado` en todos los recursos con tabla y habilitación de filtros en historiales anidados.
+- Cobertura verificada (`api/test/paginado-cobertura/paginado-cobertura.test.js`, commit e2cc374; 27 rutas `GET …/paginado` de 14 módulos; `inventario/rutas.js:45,99,117,150` y `asignaciones/rutas.js:44` se expanden por recurso): todas devuelven `{contenido,pagina,tamano,total,totalPaginas}` con `tamano` ≤ 100 y `totalPaginas = ceil(total/tamano)`. Historiales anidados cubiertos por los `/paginado` de movimientos, asignaciones, entregas y minutas. `/api/auditoria` pagina en su propia ruta (mismo envelope, `tamano` por defecto 30, tope 100, más `GET /api/auditoria/exportar` en JSONL) y `/api/usuarios` devuelve un arreglo por ser catálogo administrativo acotado (verificado 2026-12-16).
 
 ## Fase B — Archivo base de siembra — PENDIENTE
 

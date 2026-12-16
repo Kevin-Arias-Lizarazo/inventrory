@@ -56,7 +56,7 @@ docker compose -f api/docker-compose.test.yml up --build --abort-on-container-ex
 | `api` | `node src/main.js`, objetivo `dev` | `NODE_ENV=test`, `TZ=America/Bogota`, `DATA_DIR=/data`, `PORT=8080`, `HOST=0.0.0.0`, `SECRETO_FIRMA` fijo, `INSTALL_TOKEN` fijo, límites `100000` | `./:/app`, volumen `api-node-modules:/app/node_modules`, tmpfs `/data` | Ninguno: **no publica puerto al host** |
 | `pruebas` | `node --test test/` y cuatro suites HTTP contra `http://api:8080` | `INSTALL_TOKEN` igual al de `api` | `./:/app`, volumen `api-node-modules:/app/node_modules`, `../scripts:/scripts:ro` | Ninguno: usa la red interna de Compose |
 
-El servicio `pruebas` ejecuta, en orden, `/scripts/test-api.mjs`, `/scripts/test-auth.mjs`, `/scripts/test-sse.mjs` y `/scripts/test-listados.mjs`. Ambos servicios declaran `restart: "no"`.
+El servicio `pruebas` ejecuta `node --test test/` (incluye la suite de contrato `test/paginado-cobertura/`) y luego, en orden, `/scripts/test-api.mjs`, `/scripts/test-auth.mjs`, `/scripts/test-sse.mjs` y `/scripts/test-listados.mjs`. Ambos servicios declaran `restart: "no"`.
 
 `/data` es tmpfs: cada `up` empieza con base, sesiones, uploads, logs y secretos vacíos, y todo desaparece al detener el entorno. En los perfiles dev y prod, en cambio, el puerto se publica en `127.0.0.1:8080` y `/data` es un volumen con nombre; `docker compose down -v` elimina ese volumen.
 
