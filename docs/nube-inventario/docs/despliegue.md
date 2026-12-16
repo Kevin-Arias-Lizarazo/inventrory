@@ -118,7 +118,7 @@ El libro de lotes solo se anexa. Para que ni la aplicación pueda reescribirlo, 
 | `libro-data` | `/data/db` de `mongo` | Libro de lotes: **fuente de verdad**, nunca se poda |
 | `respaldos` | `/respaldos` de `respaldo` | Respaldos: volcado, exportación del libro y manifiesto de cada día ([`respaldos.md`](respaldos.md)) |
 
-`docker compose down -v` borra todos los volúmenes, también el libro. En producción se usa `docker compose down` sin `-v`.
+`docker compose down -v` borra los volúmenes del perfil activo, también el libro. El volumen `respaldos` solo se borra si el comando nombra el perfil: `docker compose --profile respaldo down --volumes` (comprobado en la [verificación real 2026-12-16](#verificación-real-2026-12-16)). En producción se usa `docker compose down` sin `-v`.
 
 ## 7. Sin arranque automático
 
@@ -167,3 +167,41 @@ Lo que imprime la consola en cada caso, y qué se vuelve a emitir en cada reinic
 Comandos de emergencia en Docker: `docker compose run --rm api node src/cli/<comando>.js [argumentos]` ([`operacion-seguridad.md`](operacion-seguridad.md) sección 2).
 
 `GET /salud` responde `200 {"estado":"ok"}` sin tocar las bases y también durante la cuarentena; sirve como sonda de vida del proxy o del monitoreo.
+
+## Verificación real 2026-12-16
+
+Primera corrida del compose de producción (`docker-compose.yml`, perfil por defecto y perfil `respaldo`) con Docker Desktop 29.10.1 y Docker Compose v5.8.1. Los secretos fueron un `.env` desechable fuera del repositorio (claves aleatorias, `CORS_ORIGENES=http://localhost:5173`, `TRUST_PROXY=loopback`, `API_PUERTO=8080`) pasado con `--env-file`. Al terminar se ejecutó `down --volumes`: no quedaron contenedores ni volúmenes del proyecto.
+
+| Paso | Resultado |
+|---|---|
+| `docker compose --env-file <tmp> up -d --build` | Construyó la imagen `api` (32 s, con capas base en caché) y levantó `postgres` y `mongo`, ambos sanos. `api` **terminó con código 1** (bloqueo 1). |
+| Migraciones de Postgres | Aplicadas las 8 (`0000_inicial` a `0007_notificaciones`) antes del fallo. |
+| Libro de lotes (Mongo) | La colección `lotes` y su índice único `instalacion_seq_unico` sobre `{instalacionId, seq}` se crearon con `MONGO_ADMIN_URL`, sin aviso `LIBRO_SIN_ADMINISTRADOR`. El usuario `libro_app` existe con el rol `libroInsertarLeer` en `nube_libro`. |
+| `GET /salud`, activación de la instalación, reinicio de `api` | **No verificados**: `api` nunca llegó a escuchar (bloqueo 1). |
+| `docker compose --env-file <tmp> --profile respaldo run --rm --no-deps respaldo` | La imagen `respaldo` se construyó, pero el contenedor **terminó con código 127** (bloqueo 2). |
+| `docker compose --env-file <tmp> down --volumes` | Quitó los contenedores, la red y los volúmenes `api-data`, `pg-data` y `libro-data`. El volumen `respaldos` queda y solo se borra con `--profile respaldo` ([sección 6](#6-volúmenes)). |
+
+### Bloqueo 1: `api` no arranca con el modelo de permisos de Node
+
+Después de aplicar las migraciones, la consola del contenedor imprime:
+
+```text
+No se pudo arrancar el servidor: fsync API is disabled when Permission Model is enabled. (Error ERR_ACCESS_DENIED)
+```
+
+El `CMD` de la imagen corre Node 26.13.0 con `--permission`, y ese modelo deshabilita `fsync`. El arranque escribe el secreto CSRF con `escribirPorTemporal` ([`secreto-csrf.js`](../../../nube-inventario/src/plataforma/seguridad/secreto-csrf.js)), que llama `await fd.sync()`. Se reprodujo dentro de la propia imagen: con los mismos permisos, `writeFileSync('/data/...')` funciona y `fsyncSync` falla con `ERR_ACCESS_DENIED` y ese mismo mensaje. El fallo es siempre el mismo en cada arranque y detiene el servidor antes de escuchar, así que con este compose no se puede activar la instalación ni atender consultas. El mismo patrón (`f.sync()`) está en `src/modulos/respaldos/almacen.js` y `src/modulos/exportacion/exportacion.js`, hoy fuera del modelo de permisos.
+
+### Bloqueo 2: la imagen `respaldo` no ejecuta Node
+
+El contenedor del respaldo termina con
+
+```text
+Error loading shared library libatomic.so.1: No such file or directory (needed by /usr/local/bin/node)
+Error relocating /usr/local/bin/node: __atomic_compare_exchange: symbol not found
+```
+
+La etapa `respaldo` del `Dockerfile` copia `/usr/local/bin/node` desde `node:26.13.0-alpine` a `postgres:18-alpine` e instala solo `libstdc++`; el binario necesita además `libatomic`. El respaldo diario no corre hasta agregar ese paquete a la etapa `respaldo` ([`respaldos.md`](respaldos.md)).
+
+### Lo que sí quedó verificado
+
+El compose exige las variables obligatorias, construye las dos imágenes, `postgres` y `mongo` pasan su `healthcheck`, las migraciones se aplican, el índice único del libro se crea con `MONGO_ADMIN_URL` y el usuario de la aplicación existe con el rol limitado.
