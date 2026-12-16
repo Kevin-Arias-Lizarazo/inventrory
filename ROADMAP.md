@@ -5,7 +5,7 @@ Fases aprobadas y pendientes del producto. La implementación se hace en los rep
 | Fase de producto | API (`api-inventario/`) | Cliente (`inventario-front-end-web/`) |
 | --- | --- | --- |
 | A — Prestaciones y tipos de contrato | Módulos `catalogos-prestaciones` y `contratos` presentes; ver detalle en su roadmap. | `Contratos.jsx`: a confirmar. |
-| A.5 — Listados estándar | Contrato de paginación y filtros presente; cobertura total: a confirmar. | `useListaPaginada`: completada el 2026-09-06 según su roadmap; conviene reverificar. |
+| A.5 — Listados estándar | Contrato de paginación y filtros presente; cobertura total verificada (27 rutas, `api/test/paginado-cobertura`, commit e2cc374). | `useListaPaginada`: completada el 2026-09-06 según su roadmap; reverificada el 2026-12-16. |
 | B — Archivo base de siembra | Pendiente; formato y seeds definitivos: a confirmar. | No aplica todavía. |
 | C — Detalle de proyecto con costo | `detalle-proyecto` devuelve totales (materiales y consumibles, mano de obra y otros gastos); la mano de obra es una estimación por salario y días con minuta, sin prestaciones. | Pantalla de detalle con costo: a confirmar. |
 | D — Modales a páginas | No aplica. | A confirmar (opcional). |
@@ -77,7 +77,7 @@ Objetivo: normalizar tipos de contrato y calcular prestaciones/seguridad social 
 
 ## Fase A.5 — Listados estándar de API: filtros + búsqueda + paginación + orden (COMPLETADA 2026-09-06)
 
-> **Evidencia (anotación 2026-12-15):** [`docs/api-inventario/ROADMAP.md`](docs/api-inventario/ROADMAP.md) §A.5 la registra como **PRESENTE** con la cobertura total de `/paginado` **a confirmar**, y el kit de paginación vive en [`api-inventario/api/src/plataforma/db/listados.js`](api-inventario/api/src/plataforma/db/listados.js). La fecha 2026-09-06 es el registro histórico; no se reverificó en esta pasada.
+> **Evidencia (anotación 2026-12-16):** [`docs/api-inventario/ROADMAP.md`](docs/api-inventario/ROADMAP.md) §A.5 la registra como **PRESENTE con cobertura verificada**: la suite de contrato [`api-inventario/api/test/paginado-cobertura/`](api-inventario/api/test/paginado-cobertura) (commit e2cc374) afirma la forma documentada en las 27 rutas `GET …/paginado` de 14 módulos (0 violaciones); [`api-inventario/api/src/plataforma/db/listados.js`](api-inventario/api/src/plataforma/db/listados.js) sigue siendo el kit de paginación. La fecha 2026-09-06 es el registro histórico.
 >
 > **Estado:** implementada y verificada vía SDD (change `fase-a5-listados-paginados`, archive en Engram). 5 commits en main: kit de paginación + 22 recursos con `/paginado` SQL (filtros, q, orden/dir con whitelists), historiales de movimientos/devoluciones paginados, auditoría con ventana en el lector JSONL, `GET /api/minutas/resumen-inasistencias`, frontend convertido a `useListaPaginada` con orden/dir. Fix real: LEFT JOIN en rutas anidadas (commit `9402c35`).
 
