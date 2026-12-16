@@ -22,4 +22,9 @@
 
 Contexto de desarrollo y pruebas: [`desarrollo-y-pruebas.md`](desarrollo-y-pruebas.md).
 
-- [ ] Prueba manual en navegador: iniciar sesión, crear un registro en otra pestaña y comprobar la actualización; repetir tras logout/login. La verificación previa fue automatizada y el comportamiento real de `EventSource` sigue sin comprobarse en un navegador.
+- [ ] Prueba manual en navegador: iniciar sesión, crear un registro en otra pestaña y comprobar la actualización; repetir tras logout/login. **Pendiente de navegador**: la verificación del 2026-12-16 cubrió el contrato HTTP/SSE contra la API en vivo, no el comportamiento real de `EventSource` ni la actualización visible de la UI.
+- [x] 2026-12-16 — Sin cookie o con `sse_token` inválido/revocado, `GET /api/cambios/suscripcion` responde `401 {"mensaje":"No autorizado"}` (script Node temporal contra `http://127.0.0.1:8080`, API levantada con `docker compose -f api/docker-compose.dev.yml up`).
+- [x] 2026-12-16 — Dos sesiones ADMIN reciben `sse_token` distintos; el stream autenticado responde `200`, `Content-Type: text/event-stream`, `Cache-Control: no-cache, no-transform`, `X-Accel-Buffering: no` y emite `{"recurso":"conexion"}` (script Node).
+- [x] 2026-12-16 — Un `POST /api/proveedores` desde otra sesión emite `{"recurso":"proveedores"}` en el stream abierto (script Node).
+- [x] 2026-12-16 — `POST /api/auth/logout` limpia `sse_token` (`Max-Age=0`), el cookie revocado responde `401` al reintentar y el stream abierto se cierra en la siguiente publicación sin recibir el evento (script Node).
+- [x] 2026-12-16 — Tras `docker compose -f api/docker-compose.dev.yml restart api`, el stream abierto termina y la misma sesión reconecta con su `sse_token`: `200`, evento `conexion` y evento `proveedores` posterior a un `POST` (script Node).
