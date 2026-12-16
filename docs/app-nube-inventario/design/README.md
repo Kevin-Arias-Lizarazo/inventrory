@@ -1,13 +1,14 @@
 # Propuesta de pantallas: app-nube-inventario (Android)
 
 > **Estado:** diseño **aprobado por el dueño** (2026-12-10, «luz verde para este diseño»; D5 en `design.md`), sin código de la app. Se dibujó en OpenPencil (lienzo de la aplicación de escritorio, página «Page 1») a partir de [`openspec/changes/movil-v1/vistas.md`](../openspec/changes/movil-v1/vistas.md) y de la decisión D4 de [`design.md`](../openspec/changes/movil-v1/design.md): Android nativo, compatible con MIUI, nombre `app-nube-inventario`, muy ligera pero bien trabajada.
+> **AMENDED (dueño, 2026-12-16; S2; D8):** el dueño aprobó administrar la nube desde la app (códigos de activación, dispositivos y token de arranque, solo `ADMIN`) y leer las notificaciones en primer plano. Esas cuatro pantallas (A1–A3 y N1) **están pendientes de diseño visual** y reutilizan los patrones aprobados de esta propuesta (véase «Pantallas pendientes de diseño visual»).
 > Las capturas de cada marco están en [`capturas/`](capturas/) (PNG, 360 × 800; el tablero de estados mide 4040 × 934).
 
 ## Criterios
 
 - **Ligera:** solo componentes de Material 3 (barra superior, pestañas, chips, filas de lista, tarjetas tonales, campos con contorno, botones y snackbar). Sin ilustraciones, fotos ni imágenes decorativas. Los iconos son de trazo (familia Lucide en el lienzo; en la app, equivalentes de Material Symbols o vectores propios).
-- **MIUI:** nada depende de trabajo en segundo plano ni de notificaciones. La frescura se consulta al abrir o al deslizar hacia abajo para actualizar en cada lista, siempre con la app en primer plano.
-- **Solo lectura:** ninguna pantalla tiene botones de crear, editar ni borrar. La única escritura es de sesión (S1, S2, S3 y cerrar sesión).
+- **MIUI:** nada depende de trabajo en segundo plano ni de notificaciones del sistema. La frescura se consulta al abrir o al deslizar hacia abajo para actualizar en cada lista, siempre con la app en primer plano. Las notificaciones de la nube (N1) se leen igual: al completarse el login, al abrir N1 o al deslizar para actualizar (`docs/contratos/notificaciones.md` §5).
+- **Solo lectura de datos del negocio:** ninguna pantalla tiene botones de crear, editar ni borrar datos. ~~La única escritura es de sesión (S1, S2, S3 y cerrar sesión).~~ **AMENDED (dueño, 2026-12-16; S2; D8):** además de las escrituras de sesión (S1, S2, S3 y cerrar sesión), están las escrituras de administración de la nube, solo `ADMIN`, en A1–A3 (emitir/anular códigos, revocar dispositivos, rotar/revocar el token de arranque), siempre con confirmación explícita en un diálogo. Ninguna escribe datos del negocio.
 - **Datos de ejemplo:** realistas y coherentes entre pantallas (el mismo taladro, empleado y proyecto aparecen en V3, V10, V16, V18 y V19). Las sumas cuadran: la suma de las categorías da el valor del inventario y los tres subtotales dan el total del proyecto.
 
 ## Sistema de diseño
@@ -75,8 +76,10 @@ Navegación inferior (5 destinos):
   Buscar ─── V2 ──▶ V19 · V23 · V4 · V5 · V6 · V3 según el recurso
   Inventario ─ pestañas: Herramientas (V3) · Materiales (V4) · Consumibles (V5) · EPP (V6) ──▶ detalle
   Personal ── pestañas: Empleados (V10) · Entregas (V14) · Asignaciones (V16) · Histórico (V18) ──▶ detalle
-  Más ────── Proyectos (V19) · Compras (V20) · Proveedores (V23) · Estado de la réplica (V25) · Cerrar sesión (S4)
+  Más ────── Proyectos (V19) · Compras (V20) · Proveedores (V23) · Estado de la réplica (V25) · Notificaciones (N1) · Cerrar sesión (S4)
+             └── solo ADMIN (AMENDED 2026-12-16, D8): Códigos de activación (A1) · Dispositivos (A2) · Token de arranque (A3)
 Chip de frescura (todas las listas) ──▶ V25
+Aviso no bloqueante de Inicio (N1, avisos con leidoEn null) ──▶ N1 Notificaciones
 ```
 
 ## Pantallas en el lienzo
@@ -125,6 +128,19 @@ Los marcos están ordenados de izquierda a derecha en el orden del flujo: fila 1
 
 El 401 `Dispositivo no activado` se resuelve con S5, en la fila de sesión.
 
+## Pantallas pendientes de diseño visual (AMENDED, dueño 2026-12-16; S2; D8)
+
+A1, A2, A3 y N1 no tienen marco en el lienzo aprobado: se describen aquí con las mismas convenciones que los marcos existentes (tokens de color, tipografía, retícula de 8 dp, fila de lista ≥ 64 dp, campo 56, botón 48, radios 16/12/8/4, sin sombras) y reutilizan los patrones ya aprobados: **lista con fila de título y subtítulo** (como V23 o V25), **detalle con filas etiqueta/valor** (como V10) y **diálogo de confirmación de Material 3** para las acciones destructivas. Su contrato de campos, rutas y errores está en [`vistas.md`](../openspec/changes/movil-v1/vistas.md) y en el spec [`administracion`](../openspec/changes/movil-v1/specs/administracion/spec.md).
+
+| Pantalla | Alcanzada desde | Rol | Patrón aprobado que reutiliza | Estados y errores |
+|---|---|---|---|---|
+| **A1 · Códigos de activación** | Más | Solo `ADMIN` (si no, la entrada no aparece) | Lista de pendientes (como V3) + botón principal «Emitir código» (pill primaria `#1D4ED8`) + resultado de emisión con `codigo` y `expiraEn` una sola vez + diálogo de confirmación al anular | Cargando (filas esqueleto); vacío «No hay códigos pendientes»; error de emisión: 409 con 20 pendientes o 400 con el mensaje; 403 `No tiene permiso para emitir codigos de activacion`; 429, 503 y 500 como en el tablero de estados; sin chip de frescura |
+| **A2 · Dispositivos** | Más | Solo `ADMIN` | Lista de filas (como V23): `etiqueta` (modelo del teléfono, `Build.MODEL`) arriba, `estado`, `ultimoUsoEn` y `expiraEn` en la línea de apoyo; acción «Revocar» en el detalle + diálogo de confirmación que nombra el dispositivo y avisa que no se puede reactivar | Cargando; vacío «No hay dispositivos»; 403 `Acceso denegado`; 404 con el mensaje de la nube; 401 `Dispositivo no activado` → S5; 429, 503 y 500 como en el tablero; sin chip de frescura |
+| **A3 · Token de arranque** | Más | Solo `ADMIN` | Detalle etiqueta/valor (como V25) con `token`, `emitidoEn` y `expiraEn`; botones «Rotar token» y «Revocar token» con confirmación; lectura única del token emitido (se muestra una sola vez, nunca se guarda) | Cargando; «Sin token de arranque» (404 `No hay un token de arranque pendiente`) con la acción de emitir; 403 `Acceso denegado`; 429, 503 y 500 como en el tablero; sin chip de frescura |
+| **N1 · Notificaciones** | Más y banner de Inicio | Los 4 roles | Lista de avisos (fila con `mensaje`, `motivo` y `ocurridoEn`; indicador «nuevo» en acento `#1D4ED8` o advertencia `#7A5200/#FFEBC2` cuando `leidoEn` es `null`, y sin indicador cuando ya trae fecha) + «cargar más» + detalle con `detalle` como texto. Banner no bloqueante en Inicio: tarjeta tonal de una o dos líneas, descartable, que no tapa el contenido | Vacío «No hay notificaciones»; el banner no aparece sin avisos nuevos ni cuando la consulta falla; 401 → S5 o S2 según el caso; 500 y 503 con `requestId` como en el tablero; sin chip de frescura y sin notificaciones del sistema (MIUI) |
+
 ## Fuera de esta propuesta
 
-Las pantallas marcadas «No» en `vistas.md` (V7, V8, V11–V13, V15, V17, V21, V22, V24 y V26), la auditoría (D3), los PDF (M18), el lector QR (M12) y el bloqueo con PIN o biometría (M8). S3 sí entra en la v1: el cambio de clave temporal se hace en la app (D7), sin derivar al cliente web.
+Las pantallas marcadas «No» en `vistas.md` (V7, V8, V11–V13, V15, V17, V21, V22, V24 y V26), la auditoría (D3), los PDF (M18), el lector QR (M12) ~~y el bloqueo con PIN o biometría (M8)~~. S3 sí entra en la v1: el cambio de clave temporal se hace en la app (D7), sin derivar al cliente web.
+
+**AMENDED (dueño, 2026-12-16):** `M8` queda resuelto sin PIN ni biometría (S4 «Sí, todos»), así que no hay marco de bloqueo local. Entran A1–A3 y N1, pendientes de diseño visual, y sigue fuera de la app la activación de la instalación (portal local, `CAV1` §3), las claves temporales y las alertas (D8).

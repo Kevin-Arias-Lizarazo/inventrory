@@ -37,7 +37,7 @@ Sin equivalente en el móvil: Calculadora de costo (la nube rechaza `POST /api/s
 ### R1. Solo lectura
 
 1. **R1.1** Las pantallas de consulta MUST usar solo `GET` sobre rutas del catálogo de `CON` §2 (`CON` R1).
-2. **R1.2** La app MUST NOT ofrecer botones, formularios ni gestos que creen, editen, anulen o borren datos (`CON` R1; proposal «Fuera de alcance»).
+2. **R1.2** La app MUST NOT ofrecer botones, formularios ni gestos que creen, editen, anulen o borren datos (`CON` R1; proposal «Fuera de alcance»). **AMENDED (dueño, 2026-12-16; S2; D8):** esta regla rige los **datos del negocio**; las escrituras de administración de `CAV1` §5.3 (códigos de activación, dispositivos y token de arranque, solo `ADMIN`) están permitidas y se rigen por `specs/administracion` R1–R3.
 3. **R1.3** La app MUST NOT llamar rutas excluidas del catálogo: `/api/backup`, `/api/instalacion/*`, `/api/sistema/estado`, `/archivos/*` (`CON` §2), ni `/api/auditoria` (Decisión del dueño (2026-12-09)).
 
 #### Escenario: sin acciones de escritura

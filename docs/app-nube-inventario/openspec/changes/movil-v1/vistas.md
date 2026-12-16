@@ -1,7 +1,7 @@
 # Vistas: movil-v1 — Requisitos de pantalla derivados de `nube-inventario`
 
 > **Fuente:** código de `nube-inventario`, rama `feat/nube-v1-05-activacion`. Cuando el código y un documento de la nube no coinciden, manda el código y la diferencia queda anotada en `design.md` («Diferencias detectadas en la nube»). Este documento no redefine el contrato: lo describe para las pantallas del móvil.
-> **Alcance de v1:** la columna «¿En v1?» es una **propuesta**. El dueño decide el subconjunto (`M11`).
+> **Alcance de v1:** ~~la columna «¿En v1?» es una **propuesta**. El dueño decide el subconjunto (`M11`).~~ **AMENDED (dueño, 2026-12-16; S4 «Sí, todos»):** la columna «¿En v1?» queda decidida: entran todas las pantallas del diseño aprobado (las marcadas «Sí») más las nuevas A1–A3 y N1 (D8, `design.md`). Las marcadas «No» quedan fuera de v1 (`M11` resuelto).
 
 ## Abreviaturas de fuentes
 
@@ -21,6 +21,7 @@ Todas las rutas de archivo son relativas a `nube-inventario/`.
 | `act/` | `src/modulos/activacion-dispositivos/` |
 | `seg/` | `src/plataforma/seguridad/` |
 | `CAV1` | `docs/contrato-acceso-v1.md` |
+| `NOT` | `docs/contratos/notificaciones.md` (contrato de notificaciones de la nube) |
 | `PROT` | `docs/protocolo-sincronizacion.md` |
 | `e2e` | `test/e2e/flujo.test.js` (flujo real de punta a punta) |
 | `web` | `inventario-front-end-web/frontend/src/App.jsx` (solo para nombrar la pantalla web equivalente) |
@@ -62,16 +63,22 @@ Tipos de campo usados abajo: `entero`; `número` (coma flotante de doble precisi
 | V24 | Usuarios | `GET /api/usuarios` | Solo ADMIN | `/admin/usuarios` (112) | No |
 | V25 | Estado de la réplica | `GET /api/replica/estado` | Los 4 | Sin equivalente (nuevo de la nube) | Sí |
 | V26 | Estado de respaldos | `GET /api/respaldos/estado` | Solo ADMIN | Sin equivalente (nuevo de la nube) | No |
+| A1 | Códigos de activación (AMENDED 2026-12-16, D8) | `GET /api/codigos`, `POST /api/codigos`, `DELETE /api/codigos/:id` | Solo ADMIN | Administración de códigos | Sí |
+| A2 | Dispositivos (AMENDED 2026-12-16, D8) | `GET /api/dispositivos`, `DELETE /api/dispositivos/:id` | Solo ADMIN | — | Sí |
+| A3 | Token de arranque (AMENDED 2026-12-16, D8) | `GET /api/activacion/token`, `POST /api/activacion/token`, `DELETE /api/activacion/token` | Solo ADMIN | — | Sí |
+| N1 | Notificaciones (AMENDED 2026-12-16, D8) | `GET /api/notificaciones` | Los 4 | — | Sí |
 
 «Los 4» = ADMIN, SUPERVISOR, USUARIO y LECTOR: filas con `roles: TODOS_LOS_ROLES` (`cat:58`, `cat:97`); la regla de acceso es `'autenticado'` (`cat:329`). ROOT nunca inicia sesión (`ses/dominio.js:30`, `NIVELES_LOGIN`). Solo ADMIN: `/api/usuarios` (`cat:289`) y `/api/respaldos/estado` (`con/respaldos/rutas.js:68`).
+
+**AMENDED (dueño, 2026-12-16; S2; D8):** A1–A3 y N1 son pantallas nuevas respecto de la propuesta original, que dejaba la administración de la nube en el cliente web. **Están pendientes de diseño visual:** reutilizan los patrones de lista y detalle ya aprobados (`design/README.md`).
 
 ## Reglas comunes a todas las pantallas de datos
 
 ### Petición
 
-- Solo `GET`. El grupo `consulta` no admite otro método (`ruta:126`); toda ruta de consulta exige credencial `sesion` (por ejemplo `con/proveedores/rutas.js:29`).
+- Solo `GET`. El grupo `consulta` no admite otro método (`ruta:126`); toda ruta de consulta exige credencial `sesion` (por ejemplo `con/proveedores/rutas.js:29`). **AMENDED (dueño, 2026-12-16; S2; D8):** esto rige las pantallas de consulta (V#). Las pantallas de administración A1–A3 agregan las escrituras de `CAV1` §5.3 (solo `ADMIN`, con `X-CSRF-Token`) y N1 lee `GET /api/notificaciones` (`NOT` §5.3); ninguna de esas rutas escribe datos del negocio.
 - Cabeceras: `Authorization: Bearer <accessToken>` y `Cookie: dispositivo_token=…` (`seg/dispositivos.js:46`, `:148`; D1 en `design.md`). Nada de credenciales en la URL (`CAV1` §2).
-- **Nunca llamar una ruta fuera del catálogo.** Una ruta o un método sin mapear recibe el 401 uniforme `{"mensaje":"Dispositivo no activado"}`, borra la cookie y suma al contador de la compuerta (`app:105-111`; `seg/dispositivos.js:17-19`). El móvil lo interpretaría como dispositivo revocado (S5). Por eso la lista de rutas del móvil debe salir de `cat` y de este documento, no de la web ni de la API local.
+- **Nunca llamar una ruta fuera del catálogo.** Una ruta o un método sin mapear recibe el 401 uniforme `{"mensaje":"Dispositivo no activado"}`, borra la cookie y suma al contador de la compuerta (`app:105-111`; `seg/dispositivos.js:17-19`). El móvil lo interpretaría como dispositivo revocado (S5). Por eso la lista de rutas del móvil debe salir de `cat` y de este documento, no de la web ni de la API local. **AMENDED (2026-12-16, D8):** además de `cat` y este documento, las pantallas A1–A3 y N1 usan las rutas de `CAV1` §5.3 y `NOT` §5.3, que la nube sí sirve.
 
 ### Listados paginados (`/paginado`)
 
@@ -205,7 +212,8 @@ Límite de la compuerta: 30 peticiones sin credencial de dispositivo válida por
 - **Parámetros:** `desde`, `hasta`: texto ≤ 30, comparado como texto ISO; vacío = sin límite (`con/dashboard/rutas.js:29-32`, `:49-54`).
 - **Campos:** `valorInventario: centavos`, `productosSinCosto: entero`, `alertasReposicion: entero`, `alertasVencimientoEpp: entero` (ventana fija de 30 días), `totalProductos: entero`, `gastoFacturasRango: centavos`, `comprasRango: entero`, `valorPorCategoria: [{tipo: texto, cantidad: entero, valor: centavos}]` (`con/dashboard/rutas.js:26`, `:34-43`).
 - **Estados:** comunes. Error propio: 500 si la suma supera el entero seguro (`con/dashboard/rutas.js:60-63`).
-- **Navegación:** contador de reposición → V9; categoría → V3-V6.
+- **Banner de notificaciones (AMENDED, dueño 2026-12-16; D8):** si `GET /api/notificaciones` trae avisos con `leidoEn: null`, Inicio muestra el aviso no bloqueante y descartable de N1 (`specs/administracion` R4.5).
+- **Navegación:** contador de reposición → V9; categoría → V3-V6; banner → N1.
 
 ### V2. Búsqueda
 
@@ -336,7 +344,7 @@ Misma estructura que V3 (lista `/paginado`, detalle `/:id`, movimientos `/:id/mo
 
 ### V24. Usuarios (solo ADMIN; propuesto: no)
 
-`GET /api/usuarios` (`cat:289`), sin paginación ni parámetros (se ignoran). Excluye ROOT. Campos: `{id, username, nombre?, nivel?, activo?, fechaCreacion?, ultimoAcceso?, fechaBloqueo?, motivoBloqueo?}`, sin hash de clave (`con/usuarios/rutas.js:18-47`). Otros roles: 403 `Acceso denegado` (`e2e:262`). La administración de usuarios de la nube (claves temporales) sigue en la web (`ses/rutas.js:136-144`).
+`GET /api/usuarios` (`cat:289`), sin paginación ni parámetros (se ignoran). Excluye ROOT. Campos: `{id, username, nombre?, nivel?, activo?, fechaCreacion?, ultimoAcceso?, fechaBloqueo?, motivoBloqueo?}`, sin hash de clave (`con/usuarios/rutas.js:18-47`). Otros roles: 403 `Acceso denegado` (`e2e:262`). La administración de usuarios de la nube (claves temporales) sigue en la web (`ses/rutas.js:136-144`) y fuera de la app (AMENDED, dueño 2026-12-16; S2; las demás pantallas de administración entran en A1–A3).
 
 ### V25. Estado de la réplica
 
@@ -347,6 +355,62 @@ Misma estructura que V3 (lista `/paginado`, detalle `/:id`, movimientos `/:id/mo
 ### V26. Estado de respaldos (solo ADMIN; propuesto: no)
 
 `GET /api/respaldos/estado` (`con/respaldos/rutas.js:60-87`): `{ultimoRespaldo?, retenidos: [...], ultimoFallo?, vencido: booleano, umbralVencidoHoras: entero, seqAplicado?, desfaseSeq?}` (`:21-39`). Es dato de operación, no de inventario.
+
+---
+
+## Pantallas de administración y notificaciones (AMENDED, dueño 2026-12-16; S2; D8)
+
+> **Pendiente de diseño visual:** A1, A2, A3 y N1 no están en el lienzo aprobado (`design/README.md`, D5) y reutilizan los patrones de lista, detalle, campos con contorno, botones y diálogo de confirmación ya aprobados. Todas se alcanzan desde **Más**.
+> **Rol:** A1–A3 son **solo ADMIN**, igual que V24 y V26: se toman de `usuario.nivel` (`consulta` R2.2, R2.4) y los otros roles no ven la entrada en Más. N1 está disponible para los 4 roles.
+> **Escrituras:** las de A1–A3 son las únicas escrituras de administración de la app (`CAV1` §5.3; regla 5 de `reglas.md`): siempre con `Cookie` de `dispositivo_token` y `csrf`, `X-CSRF-Token` igual al valor de `csrf` (`CAV1` §1) y confirmación explícita antes de anular, revocar o rotar. Contrato y requisitos: `specs/administracion` R1–R3.
+> **Sin frescura de réplica:** A1–A3 y N1 no son lecturas de la réplica; no muestran antigüedad ni cabeceras `X-Replica-*` (`specs/administracion` R2.2).
+
+### A1. Códigos de activación
+
+- **Propósito:** emitir, listar y anular los códigos de activación pendientes (`CAV1` §5.3).
+- **Listar:** `GET /api/codigos` → 200 `{codigos: [{id, etiquetaDispositivo, canal, creadoEn, expiraEn}]}`, **solo pendientes**; `codigo` no viene en la lista (`CAV1` §5.3).
+- **Emitir:** `POST /api/codigos` con `{etiquetaDispositivo?}` y `X-CSRF-Token` → 201 `{id, codigo, expiraEn}`. `etiquetaDispositivo` es texto opcional que escribe el ADMIN; si lo deja vacío no se envía la clave (`CAV1` §5.3). **El `codigo` se muestra una sola vez en el resultado de la emisión** y no se guarda ni se registra (`CAV1` §2; `specs/administracion` R1.3, R1.6).
+- **Anular:** `DELETE /api/codigos/:id` con `X-CSRF-Token` y confirmación explícita → 204; la lista se refresca.
+- **Campos por fila:** `etiquetaDispositivo`, `canal`, `creadoEn`, `expiraEn`, tal como llegan.
+- **Estados:** cargando; vacío «No hay códigos pendientes»; error según `specs/administracion` R1.7.
+- **Errores propios:** 403 `No tiene permiso para emitir codigos de activacion` (único para códigos, para cualquier rol no ADMIN, `CAV1` §5.3); 409 con 20 códigos pendientes (`CAV1` §5.3); 404 y 400 con el mensaje de la nube.
+- **Navegación:** Más → A1; emitir o anular refresca la lista.
+
+### A2. Dispositivos
+
+- **Propósito:** listar los dispositivos activados y revocarlos (`CAV1` §5.3).
+- **Listar:** `GET /api/dispositivos` → 200 `{dispositivos: [{id, etiqueta, estado, creadoEn, ultimoUsoEn, expiraEn}]}` (`CAV1` §5.3). La `etiqueta` es el modelo del teléfono que envió la activación (`M16` resuelto: `Build.MODEL`).
+- **Revocar:** `DELETE /api/dispositivos/:id` con `X-CSRF-Token` y confirmación explícita que nombra el `etiqueta` del dispositivo y avisa que es irreversible: cierra sus sesiones y no se puede reactivar (`CAV1` §5.3) → 204; la lista se refresca y no se ofrece reactivar.
+- **Campos por fila:** `etiqueta`, `estado`, `creadoEn`, `ultimoUsoEn`, `expiraEn`, tal como llegan (`ultimoUsoEn` se actualiza en la nube como máximo una vez por hora, `CAV1` §5.3).
+- **Estados:** cargando; vacío «No hay dispositivos»; error según `specs/administracion` R2.5.
+- **Errores propios:** 403 `Acceso denegado` para roles no ADMIN (`CAV1` §5.3); 404 con el mensaje de la nube. Si el ADMIN revoca su propio dispositivo, la petición siguiente da 401 `Dispositivo no activado` → S5 (`specs/administracion` R2.6).
+- **Navegación:** Más → A2; revocar → lista refrescada o S5 si fue el propio equipo.
+
+### A3. Token de arranque
+
+- **Propósito:** ver, rotar y revocar el token de arranque con el que el servidor local activa la instalación (`CAV1` §3, §5.3).
+- **Ver:** `GET /api/activacion/token` → 200 `{token, expiraEn, emitidoEn}` con `Cache-Control: no-store`; no lo consume ni lo rota (`CAV1` §5.3). 404 `No hay un token de arranque pendiente` → estado «Sin token de arranque» con ese mensaje y la acción de emitir uno.
+- **Rotar:** `POST /api/activacion/token` con `X-CSRF-Token` y confirmación explícita que advierte que el token anterior deja de servir de inmediato → 201 `{token, expiraEn, emitidoEn}` con `Cache-Control: no-store`. **El `token` se muestra una sola vez en esa respuesta** (lectura única hasta cerrar el resultado), no se guarda ni se registra; cerrada la vista, para volver a verlo se consulta `GET /api/activacion/token` (`specs/administracion` R3.3).
+- **Revocar:** `DELETE /api/activacion/token` con `X-CSRF-Token` y confirmación explícita → 204; el token queda revocado sin reemplazo y la nube borra `bootstrap-token` y su sidecar (`CAV1` §5.3); 404 `No hay un token de arranque pendiente`.
+- **Campos:** `token`, `expiraEn`, `emitidoEn`.
+- **Estados:** cargando; «Sin token de arranque» (404); con token; error según `specs/administracion` R3.6.
+- **Errores propios:** 403 `Acceso denegado` para cualquier rol no ADMIN, incluido SUPERVISOR, USUARIO y LECTOR (`CAV1` §5.3); 404 `No hay un token de arranque pendiente`.
+- **Fuera de la app:** la activación de la instalación (`POST /api/activacion/instalacion`, `DELETE /api/instalacion`) sigue en el portal local (`api-inventario`; `CAV1` §3; `specs/administracion` R3.7).
+- **Navegación:** Más → A3.
+
+### N1. Notificaciones
+
+- **Propósito:** leer en primer plano los avisos que la nube registra (divergencia N5, fallo de respaldo, lote rechazado) (`NOT` §3, §5.3).
+- **Ruta:** `GET /api/notificaciones?pagina&tamano`, sesión de **cualquier rol**, **sin CSRF** (es lectura) (`NOT` §5.3).
+- **Paginado (`NOT` §5.3):** `pagina` entero ≥ 0 (por defecto 0), `tamano` 1..100 (por defecto 50); un valor no válido cae al valor por defecto. Orden `ocurridoEn` descendente y, en empate, `id` descendente.
+- **Respuesta 200:** `{avisos: [...], paginado: {pagina, tamano, total, totalPaginas}}`. Ojo: el sobre es `avisos` + `paginado`, no `{contenido, pagina, tamano, ...}` como en los listados de consulta (`NOT` §5.3).
+- **Campos del aviso:** `id` (uuid), `tipo` (`divergencia`, `respaldo-fallo`, `lote-rechazado`), `motivo`, `mensaje`, `detalle` (objeto JSON; se muestra como texto en el detalle, sin interpretarlo), `ocurridoEn` (instante), `leidoEn` (`null` o instante) (`NOT` §5.1, §5.3).
+- **Comportamiento de `leidoEn`:** la nube marca como leídos los avisos entregados en la misma operación que arma la página y la respuesta refleja el valor previo; la **primera** lectura de un aviso lo devuelve con `leidoEn: null` y las **siguientes** con la fecha de esa primera lectura (`NOT` §5.3). La app muestra «nuevo» cuando `leidoEn` es `null` y leído cuando trae fecha; no hay ruta para marcar leído.
+- **Aviso no bloqueante en Inicio:** tras el login, si la primera página trae avisos con `leidoEn: null`, Inicio muestra un banner descartable con el `mensaje` del aviso más reciente y un acceso a N1; no bloquea el login ni la consulta, y un fallo de notificaciones no deja Inicio sin funcionar (`NOT` §6; `specs/administracion` R4.5).
+- **Lista en Más:** N1 muestra `mensaje`, `motivo`, `ocurridoEn` y el indicador nuevo/leído; «cargar más» mientras `pagina` < `totalPaginas - 1`; vacío «No hay notificaciones» cuando `total` es 0.
+- **Primer plano:** solo con la app abierta (al completarse el login, al abrir N1 o al deslizar para actualizar); sin trabajo en segundo plano ni notificaciones del sistema (MIUI; `consulta` R6b; `NOT` §5).
+- **Errores:** 401 `Dispositivo no activado` → S5; 401 `No autorizado` → un refresco compartido y, si falla, S2; 500 y 503 con `requestId` (`NOT` §5.3; `activacion-y-sesion` R4, R6, R7).
+- **Navegación:** Más → N1; banner de Inicio → N1.
 
 ---
 
@@ -361,8 +425,10 @@ Misma estructura que V3 (lista `/paginado`, detalle `/:id`, movimientos `/:id/mo
 | `/api/cambios/suscripcion` (SSE) | No | Notificaciones de la API local | `cat:315` |
 | `/archivos/:nombre` | No | Archivos no replicados en v1 | `cat:316` |
 | `/api/auth/me` | No; la nube usa `GET /api/auth/yo` | Lo cubre el módulo `sesion` | `cat:309`; `ses/rutas.js:117` |
-| `/api/codigos`, `/api/dispositivos`, `/api/instalacion` (DELETE), `/api/usuarios/:id/clave-temporal`, `/api/alertas`, `/api/alertas/:id/vista` | Sí | Administración de la nube: sigue en la web (proposal, «Fuera de alcance») | `act/rutas.js:66-97`; `ses/rutas.js:136-160` |
+| ~~`/api/codigos`, `/api/dispositivos`, `/api/instalacion` (DELETE), `/api/usuarios/:id/clave-temporal`, `/api/alertas`, `/api/alertas/:id/vista`~~ | Sí | ~~Administración de la nube: sigue en la web (proposal, «Fuera de alcance»)~~ **AMENDED (dueño, 2026-12-16; S2; D8):** `/api/codigos` y `/api/dispositivos` **sí entran** en la app, solo ADMIN (A1 y A2; `specs/administracion` R1–R2). Siguen fuera de la app: `/api/instalacion` (DELETE; portal local, `CAV1` §3), `/api/usuarios/:id/clave-temporal` (claves temporales), `/api/alertas` y `/api/alertas/:id/vista` (alertas) | `act/rutas.js:66-97`; `ses/rutas.js:136-160` |
 | `/api/sincronizacion/*` | Sí, con credencial de instalación | No es de un dispositivo de consulta | `src/modulos/sincronizacion/rutas.js:30` |
+
+`GET /api/notificaciones` tampoco está en `cat`: no es dato replicado (`operacion.notificaciones`, `NOT` §5) y la app la usa en N1 (`NOT` §5.3).
 
 **Hallazgo sobre auditoría:** el encargo partía de que la nube todavía sirve `/api/auditoria*`. El código actual no las sirve (`cat:288`, `cat:303-308`; `src/modulos/consulta/index.js:13`), y el protocolo lo confirma (`PROT` línea 227). Lo que queda en la nube es texto del spec sin enmendar: `consulta` R3 y su escenario aún nombran `/api/auditoria*` (`openspec/changes/nube-v1/specs/consulta/spec.md:80`, `:91`), aunque la nota de `:30` los da por superados. Se informa como D-8 en `design.md`.
 
