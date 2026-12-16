@@ -10,8 +10,8 @@ Este repositorio paraguas es el **repositorio principal de documentación y regl
 | --- | --- | --- | --- | --- |
 | [`api-inventario/`](api-inventario/README.md) | API REST local, dueña de `/api`, la base, la autenticación y los respaldos. | Node.js 26, Express 5, Drizzle, SQLite. | En uso. | [`docs/api-inventario/`](docs/api-inventario/) |
 | [`inventario-front-end-web/`](inventario-front-end-web/README.md) | Cliente web que consume `/api` y `/archivos`. | React 19, Vite 8, Node 22. | En uso. | [`docs/inventario-front-end-web/`](docs/inventario-front-end-web/) |
-| [`nube-inventario/`](nube-inventario/README.md) | Réplica en la nube de solo lectura: libro de lotes encadenados por hash y modelo de consulta. La instalación local empuja; la nube nunca escribe en el local. | Node.js, Express, MongoDB, PostgreSQL. | `nube-v1` implementado en su rama, sin integrar a `main` ni remoto. | [`docs/nube-inventario/`](docs/nube-inventario/) |
-| [`app-nube-inventario/`](app-nube-inventario/README.md) | App Android de solo lectura que consulta la nube, nunca la API local. | Kotlin con vistas clásicas, Android 12 o superior. | Especificación y diseño aprobados; sin código. | [`docs/app-nube-inventario/`](docs/app-nube-inventario/) |
+| [`nube-inventario/`](nube-inventario/README.md) | Réplica en la nube de solo lectura: libro de lotes encadenados por hash y modelo de consulta. La instalación local empuja; la nube nunca escribe en el local. | Node.js, Express, MongoDB, PostgreSQL. | `nube-v1` implementado en su rama, sin integrar a `main`. | [`docs/nube-inventario/`](docs/nube-inventario/) |
+| [`app-nube-inventario/`](app-nube-inventario/README.md) | App Android de solo lectura que consulta la nube, nunca la API local. | Kotlin con vistas clásicas, Android 12 o superior. | Especificación y diseño aprobados; código en desarrollo (ver su repositorio). | [`docs/app-nube-inventario/`](docs/app-nube-inventario/) |
 
 Cada carpeta `docs/<proyecto>/` contiene las reglas completas del proyecto (`reglas.md`) y sus artefactos de trabajo (openspec, tareas, diseño). Los contratos entre repositorios están en [`docs/contratos/`](docs/contratos/).
 
@@ -39,13 +39,15 @@ Un cambio de contrato se coordina explícitamente entre los repositorios afectad
 
 ## Repositorios y clonado
 
-`api-inventario/` e `inventario-front-end-web/` están registrados como gitlinks sin `.gitmodules`: un clon del paraguas no trae sus archivos. Clonarlos desde esta carpeta:
+Los cuatro repositorios hijos están registrados como gitlinks sin `.gitmodules`: un clon del paraguas no trae sus archivos. Clonar cada uno por separado desde esta carpeta:
 
 ```bash
 git clone https://github.com/Kevin-Arias-Lizarazo/api-inventario.git
 git clone https://github.com/Kevin-Arias-Lizarazo/inventario-front-end-web.git
+git clone https://github.com/Kevin-Arias-Lizarazo/nube-inventario.git
+git clone https://github.com/Kevin-Arias-Lizarazo/app-nube-inventario.git
 ```
 
-`nube-inventario/` y `app-nube-inventario/` son repositorios locales sin remoto; cómo registrarlos lo decide el dueño.
+Decisión del dueño (2026-12-16): los gitlinks se mantienen tal cual y se documentan aquí — «no afecta al usuario final; solo a cómo se clona el paraguas».
 
 En la raíz no hay build ni compose: cada proyecto se levanta desde su propio repositorio según su README. El arranque y la detención son siempre manuales.

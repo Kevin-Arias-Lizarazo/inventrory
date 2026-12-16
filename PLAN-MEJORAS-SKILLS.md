@@ -167,20 +167,23 @@ Avance registrado (2026-12-15) — creación y registro completos:
 
 ### Oleada 3 — P2, endurecimiento (L)
 
-- Activar CI para `pnpm test`, `typecheck`, `lint` y el compose de pruebas de la API.
-- Activar CI para `npm run lint`, `npm test` y `npm run build` del cliente.
-- Ampliar cobertura en los puntos marcados como pendientes de verificación.
-- Auditar dependencias sin aplicar `pnpm audit --fix` ni subir versiones sin revisión.
-- Decidir gitlinks frente a submódulos reales y destino de los scripts heredados.
-- Decidir `engines`/`.nvmrc` del frontend y registrar la consecuencia.
+- Activar CI para `pnpm test`, `typecheck`, `lint` y el compose de pruebas de la API. (Decisión del dueño, 2026-12-16: todavía no.)
+- Activar CI para `npm run lint`, `npm test` y `npm run build` del cliente. (Decisión del dueño, 2026-12-16: todavía no.)
+- Ampliar cobertura en los puntos marcados como pendientes de verificación. (Decisión del dueño, 2026-12-16: la medición de cobertura de la API queda aplazada hasta que se retome el gate de Node 26.13.0 de `reglas.md` §3.0.4; «es para futuro, ahorita no».)
+- Auditar dependencias sin aplicar `pnpm audit --fix` ni subir versiones sin revisión. (Aprobado el 2026-12-16 subir `react-router` a 7.18.7 en el cliente; en curso en ese repositorio.)
+- Decidir gitlinks frente a submódulos reales y destino de los scripts heredados. (Decidido el 2026-12-16: los gitlinks se mantienen tal cual y se documenta el clonado en [`README.md`](README.md) — «no afecta al usuario final; solo a cómo se clona el paraguas»; los scripts heredados que no usa el compose se eliminaron en `api-inventario` commit `eea3ae6`.)
+- Decidir `engines`/`.nvmrc` del frontend y registrar la consecuencia. (Decidido el 2026-12-16: no se fijan; el dueño actualizará la versión de Node próximamente.)
 - Dependencia: requiere la oleada 2 y las decisiones del dueño; no habilita arranque automático.
 
 ## Decisiones pendientes del dueño
 
-- Mantener los gitlinks actuales o migrar a submódulos reales con `.gitmodules`.
+- Mantener los gitlinks actuales o migrar a submódulos reales con `.gitmodules`. Decidido el 2026-12-16: se mantienen los gitlinks tal cual y se documenta cómo se clona cada repositorio hijo por separado en [`README.md`](README.md) — «no afecta al usuario final; solo a cómo se clona el paraguas».
 - Generar las skills físicamente ahora o conservar este documento solo como plan. (Resuelto por evidencia: las ocho skills están creadas y registradas; ver avance de la oleada 2.)
-- Conservar los scripts heredados con aviso, archivarlos o eliminarlos.
-- Fijar Node 22 en el frontend con `engines`/`.nvmrc` o dejar solo la documentación.
+- Conservar los scripts heredados con aviso, archivarlos o eliminarlos. Decidido el 2026-12-16: se eliminaron los que no usa el compose de pruebas (`api-inventario` commit `eea3ae6`); quedan `scripts/auth-lib.mjs`, `test-api.mjs`, `test-auth.mjs`, `test-sse.mjs`, `test-listados.mjs` y `scripts/README.md`, y los borrados siguen en el historial de git.
+- Fijar Node 22 en el frontend con `engines`/`.nvmrc` o dejar solo la documentación. Decidido el 2026-12-16: no se fijan; el dueño actualizará la versión de Node próximamente.
+- Activar CI para la API y para el cliente. Decidido el 2026-12-16: todavía no.
+- Gate de Node 26.13.0 de `reglas.md` §3.0.4, con los avisos de severidad alta corregidos en 26.13.1 y 26.15.0 registrados en [`docs/api-inventario/vulnerabilidades-2026-12-16.md`](docs/api-inventario/vulnerabilidades-2026-12-16.md). Decidido el 2026-12-16: el dueño dice «es para futuro, ahorita no»; queda como decisión aplazada y la medición de cobertura de la API queda aplazada hasta entonces.
+- Subir `react-router` a 7.18.7 en el cliente. Aprobado el 2026-12-16; en curso en el repositorio del cliente.
 
 ## Cómo medir el avance
 

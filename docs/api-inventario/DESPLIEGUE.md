@@ -32,7 +32,7 @@ docker compose -f docker-compose.prod.yml up -d --build
 
 | Variable | Default | Perfil | Para qué |
 | --- | --- | --- | --- |
-| `SECRETO_FIRMA` | vacío (se genera) | ambos | Clave HMAC de CSRF y URL firmadas. Déjela vacía ([`scripts/Instalar-Api.ps1`](../../api-inventario/scripts/Instalar-Api.ps1) ya no la escribe) |
+| `SECRETO_FIRMA` | vacío (se genera) | ambos | Clave HMAC de CSRF y URL firmadas. Déjela vacía: se genera en el primer arranque con el procedimiento manual de este documento (`cd api` y `docker compose -f docker-compose.prod.yml up -d --build`) |
 | `SECRETO_FIRMA_FILE` | `secreto-firma` (relativo a `DATA_DIR`) | ambos | Dónde se guarda la clave generada. Si falta y existe el archivo anterior `.secreto-firma`, se lee por compatibilidad y el log pide renombrarlo |
 | `HOST` | `127.0.0.1` | ambos | Interfaz donde escucha. Fuera de Docker solo este equipo; la imagen y los `docker-compose*.yml` fijan `0.0.0.0` **dentro** del contenedor y publican el puerto en `127.0.0.1:8080`. Vacío equivale a `127.0.0.1` |
 | `TRUST_PROXY` | vacío (no confía en ningún proxy) | servidor | IP, CIDR o `loopback` del proxy; se valida al arrancar |

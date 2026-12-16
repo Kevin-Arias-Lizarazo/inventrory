@@ -119,6 +119,8 @@ Decisión requerida (§3.0.4), a elegir por el dueño:
 1. **Actualizar el pin de Node a 26.15.0** (o a 26.13.1 si solo se quiere el parche de la línea actual): cambia `engines.node` y la imagen `NODE_IMAGE` del `Dockerfile` con su digest; entra en un PR propio con su reporte del día, fuera de esta verificación.
 2. **Aceptar el riesgo con justificación escrita** en este reporte o en `reglas.md`, indicando por qué la API no queda expuesta a los avisos de `tls`/`http2`/`crypto` (por ejemplo, terminación TLS en el proxy inverso).
 
+Decisión del dueño (2026-12-16), textual: «es para futuro, ahorita no». Queda registrada como decisión aplazada en [`PLAN-MEJORAS-SKILLS.md`](../../PLAN-MEJORAS-SKILLS.md): no actualiza el pin de Node, no acepta el riesgo con justificación escrita y no levanta el gate de §3.0.4; la medición de cobertura de la API queda aplazada hasta que el dueño retome la decisión.
+
 Mientras no haya decisión escrita, §3.0.4 mantiene detenidas las corridas de pruebas de la API. Esta pasada no ejecutó `node --test` sobre la API por ese motivo, y por eso la medición de cobertura de la API no se registró en `GUIA-PRUEBAS.md`.
 
 ## Lo que esta auditoría no cubre
